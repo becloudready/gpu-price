@@ -42,12 +42,12 @@ export default function Faq({ items }: { items: QA[] }) {
   if (!items.length) return null;
   return (
     <section aria-labelledby="faq" className="mt-12">
-      <h2 id="faq" className="mb-4 text-xl font-semibold text-zinc-100">GPU cloud pricing FAQ</h2>
+      <h2 id="faq" className="mb-4 text-xl font-semibold text-slate-900 dark:text-zinc-100">GPU cloud pricing FAQ</h2>
       <div className="space-y-3">
         {items.map((x) => (
-          <details key={x.q} className="group rounded-lg border border-zinc-800 bg-zinc-900/40 p-4">
-            <summary className="cursor-pointer font-medium text-zinc-100">{x.q}</summary>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-400">{x.a}</p>
+          <details key={x.q} className="group rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/40 p-4">
+            <summary className="cursor-pointer font-medium text-slate-900 dark:text-zinc-100">{x.q}</summary>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">{x.a}</p>
           </details>
         ))}
       </div>

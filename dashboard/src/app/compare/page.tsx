@@ -16,8 +16,8 @@ export default async function CompareHub() {
   return (
     <Shell>
       <Crumbs items={[{ name: "Home", href: "/" }, { name: "Compare" }]} />
-      <h1 className="text-3xl font-bold text-zinc-50">Compare Cloud GPUs</h1>
-      <p className="mb-6 mt-3 text-zinc-400">Price per GPU-hour, side by side.</p>
+      <h1 className="text-3xl font-bold text-slate-900 dark:text-zinc-50">Compare Cloud GPUs</h1>
+      <p className="mb-6 mt-3 text-slate-600 dark:text-zinc-400">Price per GPU-hour, side by side.</p>
       <CompareLinks offers={ds.offers} />
       <DataNote generatedAt={ds.generatedAt} />
     </Shell>

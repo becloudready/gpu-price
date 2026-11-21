@@ -1,0 +1,101 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { useTheme } from "./ThemeProvider";
+import { LINKS, bcr } from "@/lib/site";
+
+const NAV = [
+  { label: "Prices", href: "/" },
+  { label: "Compare", href: "/compare" },
+  { label: "Matrix", href: "/matrix" },
+  { label: "Trends", href: "/trends" },
+  { label: "Providers", href: "/provider" },
+  { label: "GPUs", href: "/gpu" },
+];
+
+const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
+
+export default function SiteHeader() {
+  const path = usePathname() ?? "/";
+  const [open, setOpen] = useState(false);
+  const { dark, toggle } = useTheme();
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-100 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Primary">
+        <div className="flex h-16 items-center justify-between">
+          {/* GPU Price by beCloudReady */}
+          <div className="flex items-center">
+            <Link href="/" className="flex items-center gap-2" aria-label="GPU Price home">
+              <Image src="/logo.svg" alt="" width={28} height={28} className="h-7 w-7" priority />
+              <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-white">
+                GPU <span className="text-brand">Price</span>
+              </span>
+            </Link>
+            <a href={bcr("", "header_brand")} target="_blank" rel="noopener"
+               className="ml-3 hidden items-center gap-1.5 border-l border-slate-200 pl-3 text-xs text-slate-500 transition-colors hover:text-azure-600 sm:flex dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-azure">
+              by
+              <Image src="/bcr-logo.svg" alt="" width={22} height={22} className="h-[22px] w-auto" />
+              <span className="font-semibold text-slate-700 dark:text-zinc-200">beCloudReady</span>
+            </a>
+          </div>
+
+          <div className="hidden items-center gap-1 lg:flex">
+            {NAV.map((n) => {
+              const active = isActive(path, n.href);
+              return (
+                <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
+                  className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                    active ? "bg-brand/10 text-brand-600 dark:text-brand-300" : "text-slate-600 hover:bg-azure/5 hover:text-azure-600 dark:text-zinc-400 dark:hover:text-azure"}`}>
+                  {n.label}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <a href="#newsletter" className="hidden text-xs font-medium text-slate-500 transition-colors hover:text-azure-600 xl:block dark:text-zinc-400 dark:hover:text-azure">
+              Weekly report
+            </a>
+            <a href={LINKS.calendly} target="_blank" rel="noopener noreferrer"
+               className="hidden rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-brand-600 hover:shadow-md hover:shadow-brand/30 md:inline-block">
+              Book a Strategy Call
+            </a>
+            <button type="button" onClick={toggle} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
+              {dark ? (
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" /></svg>
+              ) : (
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+              )}
+            </button>
+            <button type="button" className="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100 lg:hidden dark:text-zinc-300 dark:hover:bg-zinc-800"
+              onClick={() => setOpen((v) => !v)} aria-label="Toggle menu" aria-expanded={open}>
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                {open ? <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" /> : <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {open && (
+        <div className="border-t border-slate-100 bg-white shadow-lg lg:hidden dark:border-zinc-800 dark:bg-zinc-950">
+          <div className="space-y-1 px-4 py-4">
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} onClick={() => setOpen(false)}
+                className="block rounded-xl px-3 py-2.5 font-medium text-slate-700 transition-colors hover:bg-azure/5 hover:text-azure-600 dark:text-zinc-300">
+                {n.label}
+              </Link>
+            ))}
+            <a href={LINKS.calendly} target="_blank" rel="noopener noreferrer"
+               className="mt-2 block rounded-xl bg-brand px-3 py-2.5 text-center font-medium text-white">Book a Strategy Call</a>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

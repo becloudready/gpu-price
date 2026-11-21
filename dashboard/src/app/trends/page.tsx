@@ -19,8 +19,8 @@ export default async function TrendsPage() {
   return (
     <Shell wide>
       <Crumbs items={[{ name: "Home", href: "/" }, { name: "Trends" }]} />
-      <h1 className="text-3xl font-bold text-zinc-50">GPU Price Trends</h1>
-      <p className="mb-6 mt-3 max-w-3xl text-zinc-400">
+      <h1 className="text-3xl font-bold text-slate-900 dark:text-zinc-50">GPU Price Trends</h1>
+      <p className="mb-6 mt-3 max-w-3xl text-slate-600 dark:text-zinc-400">
         Pick a view. Every chart is built from one price per provider per day (the provider&apos;s cheapest offer for that GPU),
         so a provider with many SKUs does not outweigh a provider with one.
       </p>

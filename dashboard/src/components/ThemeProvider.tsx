@@ -3,16 +3,16 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 const ThemeContext = createContext<{ dark: boolean; toggle: () => void }>({
-  dark: true,
+  dark: false,
   toggle: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("theme");
-    const prefersDark = saved ? saved === "dark" : true;
+    const prefersDark = saved ? saved === "dark" : false;
     setDark(prefersDark);
     document.documentElement.classList.toggle("dark", prefersDark);
   }, []);

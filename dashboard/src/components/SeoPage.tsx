@@ -3,35 +3,13 @@ import type { Offer } from "@/lib/pricing";
 import { providerName, slugify, usd } from "@/lib/pricing";
 import { bcr } from "@/lib/site";
 
-export function SiteNav() {
-  return (
-    <nav
-      aria-label="Primary"
-      className="border-b border-zinc-800 bg-zinc-950 text-sm text-zinc-300"
-    >
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
-        <Link href="/" className="font-semibold text-zinc-100">
-          GPU Cloud Prices
-        </Link>
-        <Link href="/gpu" className="hover:text-white">All GPUs</Link>
-        <Link href="/provider" className="hover:text-white">Providers</Link>
-        <Link href="/compare" className="hover:text-white">Compare</Link>
-        <Link href="/matrix" className="hover:text-white">Matrix</Link>
-        <Link href="/trends" className="hover:text-white">Trends</Link>
-        <a href="#newsletter" className="hover:text-white">Newsletter</a>
-        <a href={bcr("", "nav")} target="_blank" rel="noopener" className="hover:text-white">BeCloudReady</a>
-      </div>
-    </nav>
-  );
-}
-
 export function Crumbs({ items }: { items: { name: string; href?: string }[] }) {
   return (
-    <p className="mb-4 text-xs text-zinc-500">
+    <p className="mb-4 text-xs text-slate-500">
       {items.map((it, i) => (
         <span key={it.name}>
           {i > 0 && " / "}
-          {it.href ? <Link href={it.href} className="hover:text-zinc-300">{it.name}</Link> : it.name}
+          {it.href ? <Link href={it.href} className="hover:text-slate-900 dark:hover:text-zinc-300">{it.name}</Link> : it.name}
         </span>
       ))}
     </p>
@@ -41,8 +19,7 @@ export function Crumbs({ items }: { items: { name: string; href?: string }[] }) 
 export function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
   return (
     <>
-      <SiteNav />
-      <main className={`mx-auto ${wide ? "max-w-7xl" : "max-w-5xl"} px-4 py-8 text-zinc-300 sm:px-6`}>{children}</main>
+      <main className={`mx-auto ${wide ? "max-w-7xl" : "max-w-5xl"} px-4 py-8 text-slate-700 dark:text-zinc-300 sm:px-6`}>{children}</main>
     </>
   );
 }
@@ -60,9 +37,9 @@ export function OfferTable({
 }) {
   const rows = [...offers].sort((a, b) => a.price - b.price).slice(0, limit);
   return (
-    <div className="overflow-x-auto rounded-lg border border-zinc-800">
+    <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-zinc-800">
       <table className="w-full text-left text-sm">
-        <thead className="bg-zinc-900 text-xs uppercase tracking-wide text-zinc-500">
+        <thead className="bg-slate-50 dark:bg-zinc-900 text-xs uppercase tracking-wide text-slate-500">
           <tr>
             {showProvider && <th className="px-3 py-2">Provider</th>}
             {showGpu && <th className="px-3 py-2">GPU</th>}
@@ -75,19 +52,19 @@ export function OfferTable({
             <th className="px-3 py-2 text-right">$/GPU-hr</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800">
+        <tbody className="divide-y divide-slate-200 dark:divide-zinc-800">
           {rows.map((o, i) => (
             <tr key={`${o.provider}-${o.instance ?? o.gpu}-${o.gpuCount}-${o.region}-${i}`}>
               {showProvider && (
                 <td className="px-3 py-2">
-                  <Link href={`/provider/${slugify(o.provider)}`} className="text-indigo-400 hover:underline">
+                  <Link href={`/provider/${slugify(o.provider)}`} className="text-azure-600 dark:text-azure hover:underline">
                     {providerName(o.provider)}
                   </Link>
                 </td>
               )}
               {showGpu && (
                 <td className="px-3 py-2">
-                  <Link href={`/gpu/${slugify(o.family)}`} className="text-indigo-400 hover:underline">
+                  <Link href={`/gpu/${slugify(o.family)}`} className="text-azure-600 dark:text-azure hover:underline">
                     {o.gpu}
                   </Link>
                 </td>
@@ -97,10 +74,10 @@ export function OfferTable({
               <td className="px-3 py-2 text-right tabular-nums">{o.vcpu ?? "–"}</td>
               <td className="px-3 py-2 text-right tabular-nums">{o.ram ?? "–"}</td>
               <td className="px-3 py-2">{o.region ?? "–"}</td>
-              <td className="px-3 py-2 text-zinc-400">
+              <td className="px-3 py-2 text-slate-600 dark:text-zinc-400">
                 {o.availability === "in_stock" ? "In stock" : o.availability === "out_of_stock" ? "Out of stock" : "–"}
               </td>
-              <td className="px-3 py-2 text-right font-medium tabular-nums text-zinc-100">{usd(o.price)}</td>
+              <td className="px-3 py-2 text-right font-medium tabular-nums text-slate-900 dark:text-zinc-100">{usd(o.price)}</td>
             </tr>
           ))}
         </tbody>
@@ -130,7 +107,7 @@ export function breadcrumbLd(siteUrl: string, items: { name: string; path: strin
 
 export function DataNote({ generatedAt }: { generatedAt: string | null }) {
   return (
-    <p className="mt-8 text-xs text-zinc-500">
+    <p className="mt-8 text-xs text-slate-500">
       On-demand USD per GPU-hour. Spot, reserved and fractional-GPU offers are excluded.
       {generatedAt ? ` Data refreshed ${generatedAt.slice(0, 10)}.` : ""} Prices come from provider
       APIs and public catalogs; confirm on the provider&apos;s site before committing spend.

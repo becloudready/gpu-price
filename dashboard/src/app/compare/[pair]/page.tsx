@@ -45,13 +45,13 @@ export default async function ComparePage({ params }: { params: Params }) {
   const pct = Math.abs(1 - (ratio < 1 ? ratio : 1 / ratio)) * 100;
 
   const Col = ({ name, s, arch }: { name: string; s: NonNullable<ReturnType<typeof statsFor>>; arch?: string }) => (
-    <div className="rounded-lg border border-zinc-800 p-4">
-      <h3 className="text-lg font-semibold text-zinc-100">
+    <div className="rounded-lg border border-slate-200 dark:border-zinc-800 p-4">
+      <h3 className="text-lg font-semibold text-slate-900 dark:text-zinc-100">
         <Link href={`/gpu/${slugify(name)}`} className="hover:underline">{name}</Link>
       </h3>
-      {arch && <p className="text-xs text-zinc-500">{arch}</p>}
+      {arch && <p className="text-xs text-slate-500">{arch}</p>}
       <dl className="mt-3 space-y-1 text-sm">
-        <div className="flex justify-between"><dt>Lowest</dt><dd className="tabular-nums text-zinc-100">{usd(s.min)}/hr</dd></div>
+        <div className="flex justify-between"><dt>Lowest</dt><dd className="tabular-nums text-slate-900 dark:text-zinc-100">{usd(s.min)}/hr</dd></div>
         <div className="flex justify-between"><dt>Median</dt><dd className="tabular-nums">{usd(s.median)}/hr</dd></div>
         <div className="flex justify-between"><dt>Highest</dt><dd className="tabular-nums">{usd(s.max)}/hr</dd></div>
         <div className="flex justify-between"><dt>Listings</dt><dd className="tabular-nums">{s.count}</dd></div>
@@ -69,8 +69,8 @@ export default async function ComparePage({ params }: { params: Params }) {
         { name: `${a} vs ${b}`, path: `/compare/${pair}` },
       ])} />
       <Crumbs items={[{ name: "Home", href: "/" }, { name: "Compare", href: "/compare" }, { name: `${a} vs ${b}` }]} />
-      <h1 className="text-3xl font-bold text-zinc-50">{a} vs {b}: Cloud GPU Pricing</h1>
-      <p className="mt-3 text-zinc-400">
+      <h1 className="text-3xl font-bold text-slate-900 dark:text-zinc-50">{a} vs {b}: Cloud GPU Pricing</h1>
+      <p className="mt-3 text-slate-600 dark:text-zinc-400">
         By median on-demand price, {cheaper} is about {pct.toFixed(0)}% cheaper per GPU-hour today
         ({a} {usd(sa.median)} vs {b} {usd(sb.median)}). Price per hour is not price per result: a faster
         GPU can finish a job in fewer hours, so compare cost per job on your own workload.
@@ -79,9 +79,9 @@ export default async function ComparePage({ params }: { params: Params }) {
         <Col name={a} s={sa} arch={ARCHITECTURE[a]} />
         <Col name={b} s={sb} arch={ARCHITECTURE[b]} />
       </div>
-      <h2 className="mb-3 mt-8 text-xl font-semibold text-zinc-100">Cheapest {a} listings</h2>
+      <h2 className="mb-3 mt-8 text-xl font-semibold text-slate-900 dark:text-zinc-100">Cheapest {a} listings</h2>
       <OfferTable offers={oa} limit={8} showGpu={false} />
-      <h2 className="mb-3 mt-8 text-xl font-semibold text-zinc-100">Cheapest {b} listings</h2>
+      <h2 className="mb-3 mt-8 text-xl font-semibold text-slate-900 dark:text-zinc-100">Cheapest {b} listings</h2>
       <OfferTable offers={ob} limit={8} showGpu={false} />
       <DataNote generatedAt={ds.generatedAt} />
     </Shell>

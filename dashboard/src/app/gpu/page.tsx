@@ -17,8 +17,8 @@ export default async function GpuHub() {
   return (
     <Shell>
       <Crumbs items={[{ name: "Home", href: "/" }, { name: "GPUs" }]} />
-      <h1 className="text-3xl font-bold text-zinc-50">Cloud GPU Prices by Model</h1>
-      <p className="mb-6 mt-3 text-zinc-400">
+      <h1 className="text-3xl font-bold text-slate-900 dark:text-zinc-50">Cloud GPU Prices by Model</h1>
+      <p className="mb-6 mt-3 text-slate-600 dark:text-zinc-400">
         Lowest and median on-demand price per GPU-hour for each GPU model, across the providers we track.
         Click a model for every provider&apos;s listing.
       </p>

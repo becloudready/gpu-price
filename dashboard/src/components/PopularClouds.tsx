@@ -32,7 +32,7 @@ export default function PopularClouds({ offers }: { offers: Offer[] }) {
         {cards.map((c) => (
           <li key={c.id}>
             <Link href={`/provider/${slugify(c.id)}`}
-              className="block h-full rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-indigo-400 dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-indigo-500">
+              className="block h-full rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-azure dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-azure">
               <div className="flex items-center gap-2.5">
                 <ProviderLogo name={c.id} size={28} />
                 <span className="font-semibold text-zinc-900 dark:text-zinc-100">{providerName(c.id)}</span>

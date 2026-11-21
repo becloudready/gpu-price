@@ -61,13 +61,13 @@ export default async function GpuPage({ params }: { params: Params }) {
         { name: family, path: `/gpu/${slug}` },
       ])} />
       <Crumbs items={[{ name: "Home", href: "/" }, { name: "GPUs", href: "/gpu" }, { name: family }]} />
-      <h1 className="text-3xl font-bold text-zinc-50">{family} GPU Cloud Pricing</h1>
-      <p className="mt-3 text-zinc-400">
+      <h1 className="text-3xl font-bold text-slate-900 dark:text-zinc-50">{family} GPU Cloud Pricing</h1>
+      <p className="mt-3 text-slate-600 dark:text-zinc-400">
         {family}
-        {arch ? ` (${arch})` : ""} rents from <strong className="text-zinc-100">{usd(stats.min)}</strong> to{" "}
+        {arch ? ` (${arch})` : ""} rents from <strong className="text-slate-900 dark:text-zinc-100">{usd(stats.min)}</strong> to{" "}
         {usd(stats.max)} per GPU-hour across {stats.count} listings from {stats.providers} providers.
         The median is {usd(stats.median)}/hr. The lowest listed price is on{" "}
-        <Link className="text-indigo-400 hover:underline" href={`/provider/${slugify(stats.cheapest.provider)}`}>
+        <Link className="text-azure-600 dark:text-azure hover:underline" href={`/provider/${slugify(stats.cheapest.provider)}`}>
           {providerName(stats.cheapest.provider)}
         </Link>
         {stats.cheapest.region ? ` (${stats.cheapest.region})` : ""}
@@ -76,25 +76,25 @@ export default async function GpuPage({ params }: { params: Params }) {
         {vrams.length ? ` VRAM options: ${vrams.map((v) => `${v} GB`).join(", ")}.` : ""}
       </p>
 
-      <h2 className="mb-3 mt-8 text-xl font-semibold text-zinc-100">Cheapest {family} by provider</h2>
+      <h2 className="mb-3 mt-8 text-xl font-semibold text-slate-900 dark:text-zinc-100">Cheapest {family} by provider</h2>
       <OfferTable offers={providerRows} showGpu={variants.length > 1} />
 
-      <h2 className="mb-3 mt-8 text-xl font-semibold text-zinc-100">All {family} listings</h2>
+      <h2 className="mb-3 mt-8 text-xl font-semibold text-slate-900 dark:text-zinc-100">All {family} listings</h2>
       <OfferTable offers={offers} />
 
-      <h2 className="mb-3 mt-8 text-xl font-semibold text-zinc-100">{family} pricing FAQ</h2>
+      <h2 className="mb-3 mt-8 text-xl font-semibold text-slate-900 dark:text-zinc-100">{family} pricing FAQ</h2>
       <dl className="space-y-4 text-sm">
         <div>
-          <dt className="font-medium text-zinc-100">How much does a {family} cost per hour?</dt>
-          <dd className="mt-1 text-zinc-400">
+          <dt className="font-medium text-slate-900 dark:text-zinc-100">How much does a {family} cost per hour?</dt>
+          <dd className="mt-1 text-slate-600 dark:text-zinc-400">
             On-demand {family} pricing ranges from {usd(stats.min)} to {usd(stats.max)} per GPU-hour
             today, with a median of {usd(stats.median)}. Hyperscalers (AWS, Azure, Google Cloud, Oracle) are
             usually at the upper end; GPU-specialist clouds are usually lower.
           </dd>
         </div>
         <div>
-          <dt className="font-medium text-zinc-100">Which provider has the cheapest {family}?</dt>
-          <dd className="mt-1 text-zinc-400">
+          <dt className="font-medium text-slate-900 dark:text-zinc-100">Which provider has the cheapest {family}?</dt>
+          <dd className="mt-1 text-slate-600 dark:text-zinc-400">
             {providerName(stats.cheapest.provider)} at {usd(stats.min)}/GPU-hr as of{" "}
             {ds.generatedAt ? ds.generatedAt.slice(0, 10) : "the last refresh"}
             {stats.cheapest.availability === "out_of_stock" ? ", although it shows no stock right now" : ""}.
@@ -103,8 +103,8 @@ export default async function GpuPage({ params }: { params: Params }) {
           </dd>
         </div>
         <div>
-          <dt className="font-medium text-zinc-100">Are these prices per GPU or per instance?</dt>
-          <dd className="mt-1 text-zinc-400">
+          <dt className="font-medium text-slate-900 dark:text-zinc-100">Are these prices per GPU or per instance?</dt>
+          <dd className="mt-1 text-slate-600 dark:text-zinc-400">
             Per GPU-hour. Multiply by the GPU count to get the instance price. Spot, reserved and
             fractional-GPU offers are excluded.
           </dd>
@@ -113,11 +113,11 @@ export default async function GpuPage({ params }: { params: Params }) {
 
       {pairs.length > 0 && (
         <>
-          <h2 className="mb-2 mt-8 text-xl font-semibold text-zinc-100">Head-to-head comparisons</h2>
+          <h2 className="mb-2 mt-8 text-xl font-semibold text-slate-900 dark:text-zinc-100">Head-to-head comparisons</h2>
           <ul className="list-disc space-y-1 pl-5 text-sm">
             {pairs.map((p) => (
               <li key={pairSlug(p)}>
-                <Link className="text-indigo-400 hover:underline" href={`/compare/${pairSlug(p)}`}>
+                <Link className="text-azure-600 dark:text-azure hover:underline" href={`/compare/${pairSlug(p)}`}>
                   {p[0]} vs {p[1]} cloud pricing
                 </Link>
               </li>
@@ -126,10 +126,10 @@ export default async function GpuPage({ params }: { params: Params }) {
         </>
       )}
 
-      <h2 className="mb-2 mt-8 text-xl font-semibold text-zinc-100">Other GPUs</h2>
+      <h2 className="mb-2 mt-8 text-xl font-semibold text-slate-900 dark:text-zinc-100">Other GPUs</h2>
       <p className="flex flex-wrap gap-2 text-sm">
         {related.map((f) => (
-          <Link key={f} href={`/gpu/${slugify(f)}`} className="rounded border border-zinc-800 px-2 py-1 text-indigo-400 hover:border-zinc-600">
+          <Link key={f} href={`/gpu/${slugify(f)}`} className="rounded border border-slate-200 dark:border-zinc-800 px-2 py-1 text-azure-600 dark:text-azure hover:border-zinc-600">
             {f}
           </Link>
         ))}

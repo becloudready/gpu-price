@@ -130,21 +130,21 @@ export default async function Home() {
         <TrendsSection />
       </Dashboard>
       {offers.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-10 text-zinc-300 sm:px-6 lg:px-8">
-          <h2 className="text-xl font-semibold text-zinc-100">Cloud GPU prices by model</h2>
-          <p className="mb-4 mt-2 text-sm text-zinc-400">
+        <section className="mx-auto max-w-7xl px-4 py-10 text-slate-700 dark:text-zinc-300 sm:px-6 lg:px-8">
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-zinc-100">Cloud GPU prices by model</h2>
+          <p className="mb-4 mt-2 text-sm text-slate-600 dark:text-zinc-400">
             Lowest and median on-demand price per GPU-hour across {new Set(offers.map((o) => o.provider)).size} providers.
           </p>
           <GpuIndex offers={offers} />
-          <h2 className="mb-3 mt-10 text-xl font-semibold text-zinc-100">Pricing by provider</h2>
+          <h2 className="mb-3 mt-10 text-xl font-semibold text-slate-900 dark:text-zinc-100">Pricing by provider</h2>
           <ProviderLinks offers={offers} />
-          <h2 className="mb-3 mt-10 text-xl font-semibold text-zinc-100">Compare GPUs</h2>
+          <h2 className="mb-3 mt-10 text-xl font-semibold text-slate-900 dark:text-zinc-100">Compare GPUs</h2>
           <CompareLinks offers={offers} />
-          <h2 className="mb-3 mt-10 text-xl font-semibold text-zinc-100">Tools</h2>
+          <h2 className="mb-3 mt-10 text-xl font-semibold text-slate-900 dark:text-zinc-100">Tools</h2>
           <ul className="grid gap-2 text-sm sm:grid-cols-3">
-            <li><Link href="/matrix" className="text-indigo-400 hover:underline">GPU comparison matrix: H100, H200, B200, A100 by provider</Link></li>
-            <li><Link href="/trends" className="text-indigo-400 hover:underline">GPU price trends, movers and cost calculator</Link></li>
-            <li><Link href="/gpu" className="text-indigo-400 hover:underline">All GPUs</Link></li>
+            <li><Link href="/matrix" className="text-azure-600 dark:text-azure hover:underline">GPU comparison matrix: H100, H200, B200, A100 by provider</Link></li>
+            <li><Link href="/trends" className="text-azure-600 dark:text-azure hover:underline">GPU price trends, movers and cost calculator</Link></li>
+            <li><Link href="/gpu" className="text-azure-600 dark:text-azure hover:underline">All GPUs</Link></li>
           </ul>
           <Faq items={faq} />
         </section>

@@ -59,9 +59,9 @@ function FilterSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`h-9 appearance-none rounded-lg border px-3 pr-7 text-sm transition-colors cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500/40 ${
+        className={`h-9 appearance-none rounded-lg border px-3 pr-7 text-sm transition-colors cursor-pointer focus:outline-none focus:ring-1 focus:ring-brand/30 ${
           isActive
-            ? "border-indigo-400 dark:border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-medium"
+            ? "border-brand dark:border-brand bg-brand-50 dark:bg-brand/10 text-azure-700 dark:text-azure font-medium"
             : "border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800/60 text-zinc-700 dark:text-zinc-300"
         }`}
         style={{
@@ -161,7 +161,7 @@ export default function DataTable({
             value={search}
             onChange={(e) => onSearch(e.target.value)}
             placeholder="Search…"
-            className="h-9 w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800/60 pl-8 pr-3 text-sm text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/40"
+            className="h-9 w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800/60 pl-8 pr-3 text-sm text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand/30"
           />
         </div>
 
@@ -216,7 +216,7 @@ export default function DataTable({
                   {sortKey === col.key ? (
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      className="ml-1.5 inline h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400"
+                      className="ml-1.5 inline h-3.5 w-3.5 text-azure-600 dark:text-azure"
                       viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
                       strokeLinecap="round" strokeLinejoin="round"
                     >
@@ -250,12 +250,12 @@ export default function DataTable({
                   onClick={() => onSelectRow(row)}
                   className={`cursor-pointer transition-colors ${
                     selected
-                      ? "bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100/80 dark:hover:bg-indigo-950/50"
+                      ? "bg-brand-50/80 dark:bg-brand/10 hover:bg-brand-100/80 dark:hover:bg-brand/15"
                       : "hover:bg-zinc-50 dark:hover:bg-zinc-800/25"
                   }`}
                 >
                   {/* Cloud / Provider */}
-                  <td className={`px-4 py-3 align-middle border-r border-zinc-200 dark:border-zinc-800 ${selected ? "border-l-2 border-l-indigo-500" : "border-l-2 border-l-transparent"}`}>
+                  <td className={`px-4 py-3 align-middle border-r border-zinc-200 dark:border-zinc-800 ${selected ? "border-l-2 border-l-brand" : "border-l-2 border-l-transparent"}`}>
                     <div className="flex items-center gap-2.5">
                       <ProviderLogo name={row.provider || "?"} size={28} />
                       <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
@@ -331,7 +331,7 @@ export default function DataTable({
                   <button
                     type="button"
                     onClick={onReset}
-                    className="text-indigo-600 dark:text-indigo-400 transition-colors hover:text-indigo-700 dark:hover:text-indigo-300"
+                    className="text-azure-600 dark:text-azure transition-colors hover:text-azure-700 dark:hover:text-azure-300"
                   >
                     Clear filters
                   </button>
@@ -365,7 +365,7 @@ export default function DataTable({
                   onClick={() => onPageChange(p as number)}
                   className={`min-w-[28px] rounded-md px-2 py-1.5 text-xs transition-colors ${
                     p === page
-                      ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 ring-1 ring-inset ring-indigo-500/25"
+                      ? "bg-brand/10 text-azure-600 dark:text-azure ring-1 ring-inset ring-azure/40"
                       : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300"
                   }`}
                 >

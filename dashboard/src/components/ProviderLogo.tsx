@@ -11,6 +11,9 @@ const LOGO_FILES: Record<string, string> = {
   aws:        "/providers/aws.png",
   gcp:        "/providers/gcp.png",
   azure:      "/providers/azure.png",
+  coreweave:  "/providers/coreweave.png",
+  verda:      "/providers/verda.png",
+  together:   "/providers/together.png",
 };
 
 // Fallback letter-avatar config for providers without a logo file

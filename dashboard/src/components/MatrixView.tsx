@@ -15,9 +15,9 @@ function Chip({ active, disabled, onClick, children, title }: {
     <button
       type="button" disabled={disabled} onClick={onClick} title={title}
       className={`rounded-full border px-3 py-1 text-xs transition-colors ${
-        disabled ? "cursor-not-allowed border-zinc-800 text-zinc-600"
-        : active ? "border-indigo-500 bg-indigo-500/15 text-indigo-300"
-        : "border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200"}`}
+        disabled ? "cursor-not-allowed border-slate-200 dark:border-zinc-800 text-slate-400 dark:text-zinc-600"
+        : active ? "border-brand bg-brand/10 text-brand-600 dark:text-brand-300"
+        : "border-slate-300 dark:border-zinc-700 text-slate-600 dark:text-zinc-400 hover:border-slate-400 dark:hover:border-zinc-500 hover:text-slate-900 dark:hover:text-zinc-200"}`}
     >
       {children}
     </button>
@@ -27,7 +27,7 @@ function Chip({ active, disabled, onClick, children, title }: {
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">{label}</div>
+      <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-slate-500">{label}</div>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   );
@@ -70,7 +70,7 @@ export default function MatrixView({ rows }: { rows: MatrixRow[] }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 md:grid-cols-2">
+      <div className="grid gap-4 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/40 p-4 md:grid-cols-2">
         <Group label="GPU model">
           {allFamilies.headline.map((h) => (
             <Chip key={h} active={f.families.includes(h)} onClick={() => toggleFamily(h)}>{h}</Chip>
@@ -110,30 +110,30 @@ export default function MatrixView({ rows }: { rows: MatrixRow[] }) {
       </div>
 
       {m.columns.length === 0 ? (
-        <p className="rounded-lg border border-zinc-800 p-6 text-sm text-zinc-400">
+        <p className="rounded-lg border border-slate-200 dark:border-zinc-800 p-6 text-sm text-slate-600 dark:text-zinc-400">
           No offers match these filters. Try another tier or interconnect.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-zinc-800">
+        <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-zinc-800">
           <table className="w-full border-collapse text-left text-sm">
-            <thead className="bg-zinc-900 text-xs text-zinc-400">
+            <thead className="bg-slate-50 dark:bg-zinc-900 text-xs text-slate-600 dark:text-zinc-400">
               <tr>
-                <th className="sticky left-0 z-10 bg-zinc-900 px-3 py-2 font-medium uppercase tracking-wide text-zinc-500">Provider</th>
+                <th className="sticky left-0 z-10 bg-slate-50 dark:bg-zinc-900 px-3 py-2 font-medium uppercase tracking-wide text-slate-500">Provider</th>
                 {m.columns.map((c) => (
                   <th key={c.key} className="whitespace-nowrap px-3 py-2 text-right font-medium">
-                    <div className="text-zinc-200">{c.family}{c.vram ? ` ${c.vram}GB` : ""}</div>
-                    <div className="text-[11px] font-normal text-zinc-500">{c.interconnect}</div>
+                    <div className="text-slate-800 dark:text-zinc-200">{c.family}{c.vram ? ` ${c.vram}GB` : ""}</div>
+                    <div className="text-[11px] font-normal text-slate-500">{c.interconnect}</div>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="divide-y divide-slate-200 dark:divide-zinc-800">
               {m.providers.map((p) => (
                 <tr key={p}>
-                  <td className="sticky left-0 z-10 whitespace-nowrap bg-zinc-950 px-3 py-2 text-zinc-200">{providerName(p)}</td>
+                  <td className="sticky left-0 z-10 whitespace-nowrap bg-white dark:bg-zinc-950 px-3 py-2 text-slate-800 dark:text-zinc-200">{providerName(p)}</td>
                   {m.columns.map((c) => {
                     const cell = m.cells.get(`${p}|${c.key}`);
-                    if (!cell) return <td key={c.key} className="px-3 py-2 text-right text-zinc-700">·</td>;
+                    if (!cell) return <td key={c.key} className="px-3 py-2 text-right text-slate-300 dark:text-zinc-700">·</td>;
                     const best = m.columnMin.get(c.key)!;
                     const isBest = cell.min === best;
                     const over = Math.round((cell.min / best - 1) * 100);
@@ -143,8 +143,8 @@ export default function MatrixView({ rows }: { rows: MatrixRow[] }) {
                         key={c.key} className="px-3 py-2 text-right tabular-nums"
                         title={`${x.instance ?? "instance n/a"} · ${x.gpuCount}x GPU${x.region ? ` · ${x.region}` : ""} · ${cell.count} offer${cell.count > 1 ? "s" : ""}`}
                       >
-                        <div className={isBest ? "font-semibold text-emerald-400" : "text-zinc-200"}>{usd(cell.min)}</div>
-                        <div className="text-[11px] text-zinc-500">
+                        <div className={isBest ? "font-semibold text-emerald-600 dark:text-emerald-400" : "text-slate-800 dark:text-zinc-200"}>{usd(cell.min)}</div>
+                        <div className="text-[11px] text-slate-500">
                           {isBest ? "lowest" : `+${over}%`} · {cell.minGpus === cell.maxGpus ? `${cell.minGpus}x` : `${cell.minGpus}-${cell.maxGpus}x`}
                         </div>
                       </td>
@@ -153,13 +153,13 @@ export default function MatrixView({ rows }: { rows: MatrixRow[] }) {
                 </tr>
               ))}
             </tbody>
-            <tfoot className="bg-zinc-900/60 text-xs text-zinc-400">
+            <tfoot className="bg-slate-50 dark:bg-zinc-900/60 text-xs text-slate-600 dark:text-zinc-400">
               <tr>
-                <td className="sticky left-0 bg-zinc-900 px-3 py-2">Median across providers</td>
+                <td className="sticky left-0 bg-slate-50 dark:bg-zinc-900 px-3 py-2">Median across providers</td>
                 {m.columns.map((c) => (
                   <td key={c.key} className="px-3 py-2 text-right tabular-nums">
                     {usd(m.columnMedian.get(c.key)!)}
-                    <div className="text-[11px] text-zinc-600">{[...m.cells.keys()].filter((k) => k.endsWith(`|${c.key}`)).length} providers</div>
+                    <div className="text-[11px] text-slate-400 dark:text-zinc-600">{[...m.cells.keys()].filter((k) => k.endsWith(`|${c.key}`)).length} providers</div>
                   </td>
                 ))}
               </tr>
@@ -168,7 +168,7 @@ export default function MatrixView({ rows }: { rows: MatrixRow[] }) {
         </div>
       )}
 
-      <div className="space-y-1 text-xs text-zinc-500">
+      <div className="space-y-1 text-xs text-slate-500">
         <p>
           Interconnect is derived, not published by providers: {basis.explicit} offers state it in the instance name,
           {" "}{basis.model} come from the card model (NVL), {basis.platform} from a fixed hyperscaler platform

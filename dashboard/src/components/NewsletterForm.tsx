@@ -39,12 +39,12 @@ export default function NewsletterForm() {
         {/* honeypot: hidden from people and assistive tech */}
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
         <button type="submit" disabled={state === "sending"}
-          className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-400 disabled:opacity-60">
+          className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-600 disabled:opacity-60">
           {state === "sending" ? "Subscribing..." : "Subscribe"}
         </button>
       </div>
       {state === "error" && <p role="alert" className="mt-2 text-xs text-red-500">{msg}</p>}
-      <p className="mt-2 text-xs text-zinc-500">Free. Unsubscribe any time.</p>
+      <p className="mt-2 text-xs text-slate-400">Free. Unsubscribe any time.</p>
     </form>
   );
 }

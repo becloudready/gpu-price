@@ -58,18 +58,18 @@ export default async function ProviderPage({ params }: { params: Params }) {
         { name: name, path: `/provider/${slug}` },
       ])} />
       <Crumbs items={[{ name: "Home", href: "/" }, { name: "Providers", href: "/provider" }, { name }]} />
-      <h1 className="text-3xl font-bold text-zinc-50">{name} GPU Pricing</h1>
-      <p className="mt-3 text-zinc-400">
+      <h1 className="text-3xl font-bold text-slate-900 dark:text-zinc-50">{name} GPU Pricing</h1>
+      <p className="mt-3 text-slate-600 dark:text-zinc-400">
         {name} lists {stats.count} on-demand GPU configurations across {fams.length} GPU types, from{" "}
-        <strong className="text-zinc-100">{usd(stats.min)}</strong> to {usd(stats.max)} per GPU-hour.
+        <strong className="text-slate-900 dark:text-zinc-100">{usd(stats.min)}</strong> to {usd(stats.max)} per GPU-hour.
         The table shows how each {name} price compares with the cheapest price for the same GPU
         across all tracked providers.
       </p>
 
-      <h2 className="mb-3 mt-8 text-xl font-semibold text-zinc-100">{name} vs the market, by GPU</h2>
-      <div className="overflow-x-auto rounded-lg border border-zinc-800">
+      <h2 className="mb-3 mt-8 text-xl font-semibold text-slate-900 dark:text-zinc-100">{name} vs the market, by GPU</h2>
+      <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-zinc-800">
         <table className="w-full text-left text-sm">
-          <thead className="bg-zinc-900 text-xs uppercase tracking-wide text-zinc-500">
+          <thead className="bg-slate-50 dark:bg-zinc-900 text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th className="px-3 py-2">GPU</th>
               <th className="px-3 py-2 text-right">{name} from</th>
@@ -78,13 +78,13 @@ export default async function ProviderPage({ params }: { params: Params }) {
               <th className="px-3 py-2">Market low provider</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-800">
+          <tbody className="divide-y divide-slate-200 dark:divide-zinc-800">
             {rows.map(({ f, my, mk }) => (
               <tr key={f}>
                 <td className="px-3 py-2">
-                  <Link href={`/gpu/${slugify(f)}`} className="text-indigo-400 hover:underline">{f}</Link>
+                  <Link href={`/gpu/${slugify(f)}`} className="text-azure-600 dark:text-azure hover:underline">{f}</Link>
                 </td>
-                <td className="px-3 py-2 text-right font-medium tabular-nums text-zinc-100">{usd(my.min)}</td>
+                <td className="px-3 py-2 text-right font-medium tabular-nums text-slate-900 dark:text-zinc-100">{usd(my.min)}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{usd(mk.min)}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{usd(mk.median)}</td>
                 <td className="px-3 py-2">{providerName(mk.cheapest.provider)}</td>
@@ -94,7 +94,7 @@ export default async function ProviderPage({ params }: { params: Params }) {
         </table>
       </div>
 
-      <h2 className="mb-3 mt-8 text-xl font-semibold text-zinc-100">All {name} GPU listings</h2>
+      <h2 className="mb-3 mt-8 text-xl font-semibold text-slate-900 dark:text-zinc-100">All {name} GPU listings</h2>
       <OfferTable offers={offers} showProvider={false} />
       <DataNote generatedAt={ds.generatedAt} />
     </Shell>

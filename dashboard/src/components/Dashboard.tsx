@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { DATA_URL, META_URL, ITEMS_PER_PAGE } from "@/lib/constants";
 import { normalizeRow, unique } from "@/lib/utils";
 import type { GPURaw, GPURow, Meta } from "@/types/gpu";
-import Header from "./Header";
 import DataTable from "./DataTable";
 import TableSkeleton from "./TableSkeleton";
 import PriceHistoryPanel from "./PriceHistoryPanel";
@@ -193,19 +192,18 @@ export default function Dashboard({ children, beforeTable }: { children?: React.
   // ── Render ────────────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-white dark:bg-zinc-950">
-      <Header
-        updatedAt={stats.updatedAt}
-        rowCount={status === "done" ? data.length : 0}
-      />
-
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Page title */}
-        <div className="mb-7">
-          <h1 className="relative z-0 text-center font-sans text-[24px] md:text-5xl font-semibold leading-[108%] tracking-[-0.24px] md:tracking-[-0.025rem] text-zinc-900 dark:text-zinc-50">
-            GPU Cloud Pricing
+        <div className="mb-8 text-center">
+          <p className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-azure/30 bg-azure/5 px-3 py-1 text-xs font-medium text-azure-700 dark:text-azure">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
+            {status === "done" ? `${data.length.toLocaleString()} listings · ${providers.length} providers · Updated ${stats.updatedAt?.slice(0, 10) ?? "daily"}` : "Updated daily"}
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white md:text-5xl">
+            Cloud GPU pricing, <span className="text-brand">compared daily</span>
           </h1>
-          <p className="mt-2 text-center text-sm text-zinc-500">
-            Compare pricing across neo cloud providers · Updated daily
+          <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600 dark:text-zinc-400">
+            H100, H200, B200 and A100 prices across neo clouds and hyperscalers, with price history and a comparison matrix.
           </p>
         </div>
 

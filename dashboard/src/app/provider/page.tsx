@@ -17,8 +17,8 @@ export default async function ProviderHub() {
   return (
     <Shell>
       <Crumbs items={[{ name: "Home", href: "/" }, { name: "Providers" }]} />
-      <h1 className="text-3xl font-bold text-zinc-50">GPU Cloud Provider Pricing</h1>
-      <p className="mb-6 mt-3 text-zinc-400">
+      <h1 className="text-3xl font-bold text-slate-900 dark:text-zinc-50">GPU Cloud Provider Pricing</h1>
+      <p className="mb-6 mt-3 text-slate-600 dark:text-zinc-400">
         Each provider page shows its GPU prices next to the market low and median for the same GPU.
       </p>
       <ProviderLinks offers={ds.offers} />

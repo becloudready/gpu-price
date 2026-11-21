@@ -31,23 +31,23 @@ export default function TrendsSection() {
   }, []);
 
   return (
-    <section ref={ref} id="trends" className="border-t border-zinc-800 bg-zinc-950 text-zinc-300">
+    <section ref={ref} id="trends" className="border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-300">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold text-zinc-50">Price trends</h2>
-            <p className="mt-1 max-w-3xl text-sm text-zinc-400">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-zinc-50">Price trends</h2>
+            <p className="mt-1 max-w-3xl text-sm text-slate-600 dark:text-zinc-400">
               Pick a view: market index, biggest movers, hyperscaler premium, provider spread, spot discounts, or a cost calculator.
             </p>
           </div>
-          <Link href="/trends" className="text-sm text-indigo-400 hover:underline">Open full page</Link>
+          <Link href="/trends" className="text-sm text-azure-600 dark:text-azure hover:underline">Open full page</Link>
         </div>
         {error ? (
-          <p className="rounded-lg border border-zinc-800 p-6 text-sm text-red-400">Could not load trend data ({error}).</p>
+          <p className="rounded-lg border border-slate-200 dark:border-zinc-800 p-6 text-sm text-red-400">Could not load trend data ({error}).</p>
         ) : data ? (
           <TrendsView data={data} />
         ) : (
-          <div className="h-96 animate-pulse rounded-lg border border-zinc-800 bg-zinc-900/40" />
+          <div className="h-96 animate-pulse rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/40" />
         )}
       </div>
     </section>
