@@ -11,11 +11,11 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 function env(name: string): string | undefined {
   try {
     const v = (getCloudflareContext().env as unknown as Record<string, unknown>)[name];
-    if (typeof v === "string" && v) return v;
+    if (typeof v === "string" && v.trim()) return v.trim();
   } catch {
     // not running inside the Workers runtime or its dev proxy
   }
-  return process.env[name] || undefined;
+  return process.env[name]?.trim() || undefined;
 }
 
 /** Map a public dashboard path to a lake key. Only whitelisted shapes are reachable. */
@@ -32,7 +32,6 @@ const STALE_MAX_MS = 24 * 3600_000; // if S3 is down, keep serving the last good
 
 interface Entry { at: number; body: string | null }
 const memory = new Map<string, Entry>();
-const inflight = new Map<string, Promise<string | null>>();
 
 const cacheReq = (key: string) => new Request(`https://lake.invalid/${key}`);
 const edgeCache = (): Cache | null => {
@@ -80,7 +79,11 @@ async function fetchS3(key: string): Promise<string | null> {
   // Without s3:ListBucket S3 answers 403 for a missing key. Only history days can legitimately be missing
   // (the chart probes 60 days), so only they are treated as "not found"; for everything else 403 is a real misconfiguration.
   if (res.status === 403 && key.startsWith("published/history/")) return null;
-  if (!res.ok) throw new Error(`S3 GET ${key} -> HTTP ${res.status}`);
+  if (!res.ok) {
+    // S3 error XML carries a code like AccessDenied, SignatureDoesNotMatch or InvalidAccessKeyId. It holds no secrets.
+    const code = (await res.text().catch(() => "")).match(/<Code>([^<]+)<\/Code>/)?.[1] ?? "unknown";
+    throw new Error(`S3 GET ${key} -> HTTP ${res.status} ${code}`);
+  }
   return res.text();
 }
 
@@ -111,10 +114,6 @@ async function load(key: string): Promise<string | null> {
 export async function readLake(path: string): Promise<string | null> {
   const key = lakeKey(path);
   if (!key) return null;
-  let p = inflight.get(key);
-  if (!p) {
-    p = load(key).finally(() => inflight.delete(key));
-    inflight.set(key, p);
-  }
-  return p;
+  // No cross-request promise sharing: Workers forbid awaiting I/O started by another request.
+  return load(key);
 }
