@@ -24,7 +24,7 @@ long-lived write key when you have time (`aws-actions/configure-aws-credentials`
 
 ### 2. GitHub (private data repo)
 Settings, Secrets and variables, Actions:
-- Secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (the ingest key)
+- Secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (the ingest key; the Cloudflare read key uses the `GPU_PRICE_` prefix instead)
 - Variables: `S3_BUCKET=gpu-price-data-437642028138`, `AWS_REGION=us-east-1`
 
 Run the `Daily ingest` workflow once manually and check that `latest/meta.json` is fresh.
@@ -33,8 +33,8 @@ Run the `Daily ingest` workflow once manually and check that `latest/meta.json` 
 ```bash
 cd dashboard
 npx wrangler login
-npx wrangler secret put AWS_ACCESS_KEY_ID        # read-only key
-npx wrangler secret put AWS_SECRET_ACCESS_KEY    # read-only key
+npx wrangler secret put GPU_PRICE_AWS_ACCESS_KEY_ID        # read-only key
+npx wrangler secret put GPU_PRICE_AWS_SECRET_ACCESS_KEY    # read-only key
 ```
 Non-secret settings (`S3_BUCKET`, `AWS_REGION`, `NEXT_PUBLIC_*`) are in `wrangler.jsonc`.
 

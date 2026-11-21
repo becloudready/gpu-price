@@ -4,8 +4,8 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 // Read-only access to the private lake from a Cloudflare Worker (or `next dev`).
 //
-// Credentials: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY (and optional AWS_SESSION_TOKEN) are Worker
-// secrets. They must belong to an IAM principal that can only GetObject on latest/* and published/*
+// Credentials: GPU_PRICE_AWS_ACCESS_KEY_ID / GPU_PRICE_AWS_SECRET_ACCESS_KEY (and optional
+// GPU_PRICE_AWS_SESSION_TOKEN) are Worker secrets. They must belong to an IAM principal that can only GetObject on latest/* and published/*
 // (see infra/iam-read-policy.json). Nothing here can write.
 
 function env(name: string): string | undefined {
@@ -67,13 +67,13 @@ async function writeEdge(key: string, e: Entry) {
 
 async function fetchS3(key: string): Promise<string | null> {
   const bucket = env("S3_BUCKET");
-  const accessKeyId = env("AWS_ACCESS_KEY_ID");
-  const secretAccessKey = env("AWS_SECRET_ACCESS_KEY");
+  const accessKeyId = env("GPU_PRICE_AWS_ACCESS_KEY_ID");
+  const secretAccessKey = env("GPU_PRICE_AWS_SECRET_ACCESS_KEY");
   if (!bucket || !accessKeyId || !secretAccessKey) {
-    throw new Error("S3_BUCKET, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY must be configured");
+    throw new Error("S3_BUCKET, GPU_PRICE_AWS_ACCESS_KEY_ID and GPU_PRICE_AWS_SECRET_ACCESS_KEY must be configured");
   }
   const region = env("AWS_REGION") ?? "us-east-1";
-  const aws = new AwsClient({ accessKeyId, secretAccessKey, sessionToken: env("AWS_SESSION_TOKEN"), service: "s3", region });
+  const aws = new AwsClient({ accessKeyId, secretAccessKey, sessionToken: env("GPU_PRICE_AWS_SESSION_TOKEN"), service: "s3", region });
   const url = `https://${bucket}.s3.${region}.amazonaws.com/${key.split("/").map(encodeURIComponent).join("/")}`;
   const res = await aws.fetch(url, { signal: AbortSignal.timeout(8000) });
   if (res.status === 404) return null;

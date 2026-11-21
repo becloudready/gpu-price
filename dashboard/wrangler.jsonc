@@ -12,8 +12,8 @@
 	"observability": { "enabled": true },
 	"upload_source_maps": true,
 	// Non-secret settings. Secrets (never put these here):
-	//   wrangler secret put AWS_ACCESS_KEY_ID
-	//   wrangler secret put AWS_SECRET_ACCESS_KEY
+	//   wrangler secret put GPU_PRICE_AWS_ACCESS_KEY_ID
+	//   wrangler secret put GPU_PRICE_AWS_SECRET_ACCESS_KEY
 	"vars": {
 		"NEXT_PUBLIC_SITE_URL": "https://gpuprice.becloudready.com",
 		"NEXT_PUBLIC_DATA_BASE_URL": "/data",
