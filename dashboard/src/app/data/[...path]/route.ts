@@ -13,6 +13,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ path: string[]
         // browsers 5 min, Cloudflare edge 10 min, and keep serving stale up to a day if the origin is failing
         "cache-control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600, stale-if-error=86400",
         "x-content-type-options": "nosniff",
+        "x-robots-tag": "noindex",
       },
     });
   } catch (e) {

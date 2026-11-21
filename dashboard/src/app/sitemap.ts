@@ -6,7 +6,14 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
+  let now = new Date();
+  let data: Awaited<ReturnType<typeof loadDataset>> | null = null;
+  try {
+    data = await loadDataset();
+    if (data.generatedAt) now = new Date(data.generatedAt);
+  } catch {
+    // fall back to build time
+  }
   const entries: MetadataRoute.Sitemap = [
     { url: siteUrl, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${siteUrl}/gpu`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
@@ -16,7 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/trends`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
   ];
   try {
-    const { offers } = await loadDataset();
+    if (!data) throw new Error("no data");
+    const { offers } = data;
     for (const f of indexableFamilies(offers))
       entries.push({ url: `${siteUrl}/gpu/${slugify(f)}`, lastModified: now, changeFrequency: "daily", priority: 0.8 });
     for (const p of indexableProviders(offers))

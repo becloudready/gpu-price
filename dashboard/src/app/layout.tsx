@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import SiteFooter from "@/components/SiteFooter";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
   title: {
-    default: "GPU Cloud Pricing — Compare H100, A100 & L40S Across Neo Cloud Providers",
+    default: "GPU Cloud Pricing: Compare H100, H200, B200 & A100 Price per Hour Across Neo Clouds",
     template: "%s | GPU Cloud Pricing",
   },
 
@@ -62,8 +63,9 @@ export const metadata: Metadata = {
     "compare cloud GPU providers",
   ],
 
-  authors: [{ name: "GPU Cloud Pricing", url: siteUrl }],
-  creator: "GPU Cloud Pricing",
+  authors: [{ name: "Chandan Kumar", url: "https://www.linkedin.com/in/kchandank/" }],
+  creator: "BeCloudReady",
+  publisher: "BeCloudReady",
 
   robots: {
     index: true,
@@ -85,9 +87,9 @@ export const metadata: Metadata = {
     images: [
       { url: "/og-image.png", width: 1200, height: 630, alt: "GPU Price: cloud GPU prices, compared nightly" },
     ],
-    title: "GPU Cloud Pricing — Compare H100, A100 & L40S Across Neo Clouds",
+    title: "GPU Cloud Pricing: Compare H100, H200, B200 & A100 Across Neo Clouds",
     description:
-      "Real-time GPU rental pricing across AWS, Azure, GCP, RunPod, Lambda Labs, Nebius, Crusoe and more. Find the best GPU prices for AI training, ML inference, and GPU workloads. Updated nightly.",
+      "Real-time GPU rental pricing across AWS, Azure, GCP, RunPod, Lambda Labs, Nebius, Crusoe and more. Find the best GPU prices for AI training, ML inference, and GPU workloads. Updated daily.",
   },
 
   twitter: {
@@ -98,9 +100,6 @@ export const metadata: Metadata = {
       "Real-time GPU pricing across AWS, RunPod, Lambda Labs and more. Find the cheapest H100, A100 for your AI and ML workloads.",
   },
 
-  alternates: {
-    canonical: siteUrl,
-  },
 };
 
 export default function RootLayout({
@@ -115,23 +114,7 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <ThemeProvider>
           {children}
-          <footer className="border-t border-white/10 mt-8">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="flex items-center gap-4 text-xs text-white/30">
-                <a href="/privacy" className="hover:text-white/60 transition-colors">Privacy Policy</a>
-                <span>·</span>
-                <a href="/terms" className="hover:text-white/60 transition-colors">Terms of Service</a>
-              </div>
-              <a
-                href="https://becloudready.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-white/25 hover:text-white/60 text-xs transition-colors whitespace-nowrap"
-              >
-                Built with ❤️ by beCloudReady · Toronto
-              </a>
-            </div>
-          </footer>
+          <SiteFooter />
         </ThemeProvider>
       </body>
     </html>

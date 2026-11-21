@@ -1,5 +1,9 @@
 import Dashboard from "@/components/Dashboard";
 import TrendsSection from "@/components/TrendsSection";
+import PopularClouds from "@/components/PopularClouds";
+import Faq, { buildFaq } from "@/components/Faq";
+import { LINKS } from "@/lib/site";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CompareLinks, GpuIndex, ProviderLinks } from "@/components/Hub";
 import { loadDataset, type Offer } from "@/lib/pricing";
@@ -85,6 +89,8 @@ const jsonLd = {
 
 export const dynamic = "force-dynamic";
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default async function Home() {
   let offers: Offer[] = [];
   try {
@@ -92,13 +98,35 @@ export default async function Home() {
   } catch {
     // dashboard still works client-side; the crawlable section is just omitted
   }
+  const faq = buildFaq(offers);
+  const ld = {
+    ...jsonLd,
+    "@graph": [
+      ...jsonLd["@graph"],
+      {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#publisher`,
+        name: "BeCloudReady",
+        url: LINKS.bcr,
+        logo: `${siteUrl}/icon-512.png`,
+        sameAs: [LINKS.linkedin],
+      },
+      ...(faq.length
+        ? [{
+            "@type": "FAQPage",
+            "@id": `${siteUrl}/#faq`,
+            mainEntity: faq.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),
+          }]
+        : []),
+    ],
+  };
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
       />
-      <Dashboard>
+      <Dashboard beforeTable={offers.length > 0 ? <PopularClouds offers={offers} /> : null}>
         <TrendsSection />
       </Dashboard>
       {offers.length > 0 && (
@@ -112,9 +140,13 @@ export default async function Home() {
           <ProviderLinks offers={offers} />
           <h2 className="mb-3 mt-10 text-xl font-semibold text-zinc-100">Compare GPUs</h2>
           <CompareLinks offers={offers} />
-          <p className="mt-8 text-xs text-zinc-500">
-            <Link href="/gpu" className="hover:text-zinc-300">All GPUs</Link>
-          </p>
+          <h2 className="mb-3 mt-10 text-xl font-semibold text-zinc-100">Tools</h2>
+          <ul className="grid gap-2 text-sm sm:grid-cols-3">
+            <li><Link href="/matrix" className="text-indigo-400 hover:underline">GPU comparison matrix: H100, H200, B200, A100 by provider</Link></li>
+            <li><Link href="/trends" className="text-indigo-400 hover:underline">GPU price trends, movers and cost calculator</Link></li>
+            <li><Link href="/gpu" className="text-indigo-400 hover:underline">All GPUs</Link></li>
+          </ul>
+          <Faq items={faq} />
         </section>
       )}
     </>

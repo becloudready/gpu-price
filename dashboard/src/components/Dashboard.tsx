@@ -20,7 +20,7 @@ function useDebounce<T>(value: T, delay: number): T {
 }
 
 // ─── Dashboard ─────────────────────────────────────────────────────────────────
-export default function Dashboard({ children }: { children?: React.ReactNode }) {
+export default function Dashboard({ children, beforeTable }: { children?: React.ReactNode; beforeTable?: React.ReactNode }) {
   const [data, setData] = useState<GPURow[]>([]);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [status, setStatus] = useState<"loading" | "error" | "done">("loading");
@@ -205,9 +205,11 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
             GPU Cloud Pricing
           </h1>
           <p className="mt-2 text-center text-sm text-zinc-500">
-            Compare pricing across neo cloud providers · Data refreshes nightly
+            Compare pricing across neo cloud providers · Updated daily
           </p>
         </div>
+
+        {beforeTable}
 
         {/* Table */}
         <div className="mt-6">
@@ -267,22 +269,7 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
 
       {children}
 
-      {/* Footer */}
-      <footer className="mx-auto max-w-7xl border-t border-zinc-200 dark:border-zinc-800/50 px-4 py-5 sm:px-6 lg:px-8">
-        <p className="text-xs text-zinc-500 dark:text-zinc-600">
-          Scraped nightly from public pricing pages ·{" "}
-          <a
-            href={DATA_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="text-zinc-500 transition-colors hover:text-zinc-700 dark:hover:text-zinc-400"
-          >
-            View raw JSON
-          </a>{" "}
-          · Historical snapshots at{" "}
-          <code className="font-mono">/data/history/YYYY-MM-DD/all.json</code>
-        </p>
-      </footer>
+
     </div>
   );
 }

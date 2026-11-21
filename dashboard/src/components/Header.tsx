@@ -38,6 +38,11 @@ export default function Header({
             )}
           </div>
 
+          <a href="#newsletter"
+             className="hidden rounded-lg border border-indigo-500/40 px-2.5 py-1 text-xs font-medium text-indigo-500 transition-colors hover:bg-indigo-500/10 sm:inline-block dark:text-indigo-400">
+            Weekly report
+          </a>
+
           {/* Theme toggle */}
           <button
             type="button"

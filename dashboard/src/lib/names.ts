@@ -19,6 +19,14 @@ const PROVIDER_NAMES: Record<string, string> = {
   vultr: "Vultr",
   boostrun: "BoostRun",
   excesssupply: "Excess Supply",
+  coreweave: "CoreWeave",
+  together: "Together AI",
+  jarvislabs: "Jarvis Labs",
+  thundercompute: "Thunder Compute",
+  digitalocean: "DigitalOcean",
+  voltagepark: "Voltage Park",
+  koyeb: "Koyeb",
+  civo: "Civo",
 };
 
 export function providerName(id: string): string {

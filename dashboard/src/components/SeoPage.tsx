@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Offer } from "@/lib/pricing";
 import { providerName, slugify, usd } from "@/lib/pricing";
+import { bcr } from "@/lib/site";
 
 export function SiteNav() {
   return (
@@ -17,6 +18,8 @@ export function SiteNav() {
         <Link href="/compare" className="hover:text-white">Compare</Link>
         <Link href="/matrix" className="hover:text-white">Matrix</Link>
         <Link href="/trends" className="hover:text-white">Trends</Link>
+        <a href="#newsletter" className="hover:text-white">Newsletter</a>
+        <a href={bcr("", "nav")} target="_blank" rel="noopener" className="hover:text-white">BeCloudReady</a>
       </div>
     </nav>
   );
