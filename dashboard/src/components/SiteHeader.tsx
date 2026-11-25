@@ -27,20 +27,22 @@ export default function SiteHeader() {
     <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-100 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Primary">
         <div className="flex h-16 items-center justify-between">
-          {/* GPU Price by beCloudReady */}
-          <div className="flex items-center">
-            <Link href="/" className="flex items-center gap-2" aria-label="GPU Price home">
-              <Image src="/logo.svg" alt="" width={28} height={28} className="h-7 w-7" priority />
-              <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-white">
-                GPU <span className="text-brand">Price</span>
-              </span>
+          {/* GPU Price, with "by beCloudReady" stacked underneath */}
+          <div className="flex items-center gap-2.5">
+            <Link href="/" className="shrink-0" aria-label="GPU Price home">
+              <Image src="/logo.svg" alt="" width={32} height={32} className="h-8 w-8" priority />
             </Link>
-            <a href={bcr("", "header_brand")} target="_blank" rel="noopener"
-               className="ml-3 hidden items-center gap-1.5 border-l border-slate-200 pl-3 text-xs text-slate-500 transition-colors hover:text-azure-600 sm:flex dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-azure">
-              by
-              <Image src="/bcr-logo.svg" alt="" width={22} height={22} className="h-[22px] w-auto" />
-              <span className="font-semibold text-slate-700 dark:text-zinc-200">beCloudReady</span>
-            </a>
+            <div className="flex flex-col justify-center leading-none">
+              <Link href="/" className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">
+                GPU <span className="text-brand">Price</span>
+              </Link>
+              <a href={bcr("", "header_brand")} target="_blank" rel="noopener"
+                 className="mt-1 flex items-center gap-1 text-[10px] text-slate-500 transition-colors hover:text-azure-600 dark:text-zinc-400 dark:hover:text-azure">
+                by
+                <Image src="/bcr-logo.svg" alt="" width={14} height={14} className="h-3 w-auto" />
+                <span className="font-semibold text-slate-700 dark:text-zinc-300">beCloudReady</span>
+              </a>
+            </div>
           </div>
 
           <div className="hidden items-center gap-1 lg:flex">
