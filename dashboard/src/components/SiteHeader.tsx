@@ -12,6 +12,7 @@ const NAV = [
   { label: "Compare", href: "/compare" },
   { label: "Matrix", href: "/matrix" },
   { label: "Trends", href: "/trends" },
+  { label: "TCO calculator", href: "/calculator" },
   { label: "Providers", href: "/provider" },
   { label: "GPUs", href: "/gpu" },
 ];
