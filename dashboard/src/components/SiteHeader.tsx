@@ -10,7 +10,6 @@ import { LINKS, bcr } from "@/lib/site";
 const NAV = [
   { label: "Prices", href: "/" },
   { label: "Compare", href: "/compare" },
-  { label: "Matrix", href: "/matrix" },
   { label: "Trends", href: "/trends" },
   { label: "TCO calculator", href: "/calculator" },
   { label: "Providers", href: "/provider" },
