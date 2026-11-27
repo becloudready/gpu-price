@@ -10,3 +10,4 @@ __pycache__/
 /lake*/
 .DS_Store
 /legacy-history/
+reports/
