@@ -93,3 +93,64 @@ def test_run_job_failure_keeps_previous(tmp_path, monkeypatch):
     assert run_all.main() == 1
     res = json.loads((tmp_path / "d" / "jobs" / "boom.json").read_text())
     assert res["stale"] and res["last_success"] == "T" and res["rows"] == [{"x": 1}] and "down" in res["error"]
+
+
+# ---- weekly post ----
+import re
+from pathlib import Path
+
+from scraper import weekly_post as wp
+
+
+def wrow(provider, gpu, price, **kw):
+    r = dict(provider=provider, gpu_model=gpu, price_per_gpu_hour_usd=price, pricing="on_demand", availability=None)
+    r.update(kw)
+    return r
+
+
+def full_snapshot(h100_prices):
+    rows = [wrow(p, "H100", v) for p, v in h100_prices.items()]
+    for gpu, price in (("H200", 4.0), ("B200", 7.0), ("A100 80GB", 1.5)):
+        rows += [wrow(p, gpu, price) for p in "abc"]
+    return rows
+
+
+def test_weekly_excludes_out_of_stock_and_non_on_demand():
+    rows = [wrow("a", "H100", 2.0, availability="out_of_stock"), wrow("a", "H100", 2.5),
+            wrow("b", "H100", 1.0, pricing="spot"), wrow("c", "H100", 0), wrow("d", "H100", 3.0, availability="in_stock")]
+    h100 = wp.analyse(rows, None)[0]
+    assert (h100["cheapest_price"], h100["cheapest_provider"], h100["providers"]) == (2.5, "A", 2)  # unknown id: capitalised, like the dashboard
+
+
+def test_weekly_change_is_like_for_like():
+    prev = [wrow(p, "H100", 2.0) for p in "abc"]
+    cur = [wrow(p, "H100", 3.0) for p in "abc"] + [wrow("new", "H100", 0.5)]  # new provider must not move the change
+    h100 = wp.analyse(cur, prev)[0]
+    assert h100["change_pct"] == 50.0 and h100["common_providers"] == 3
+    assert wp.analyse(cur[:2], prev)[0]["change_pct"] is None  # fewer than 3 providers in common
+
+
+def test_weekly_sanity_failure_writes_ok_false(tmp_path):
+    res = wp.build([wrow("a", "H100", 2.0)], None, "2026-11-30", "https://x", tmp_path)
+    assert res["ok"] is False and res["thread"] is None and res["image_url"] is None
+    assert not list(tmp_path.glob("*.png"))
+    assert json.loads((tmp_path / "latest.json").read_text())["ok"] is False
+    assert wp.sanity(wp.analyse(full_snapshot({"a": 25.0, "b": 25.0, "c": 25.0}), None))  # H100 out of range
+
+
+def test_weekly_post1_fits_and_has_no_url():
+    prev = full_snapshot({p: 3.0 for p in "abc"})
+    cur = full_snapshot({"a": 3.3, "b": 3.3, "c": 3.3})
+    gpus = wp.analyse(cur, prev)
+    for g in gpus:
+        g["cheapest_provider"] = "A Very Long Provider Name Inc"  # force trimming
+    post1, post2 = wp.build_thread(gpus)
+    assert len(post1) <= 280
+    assert not re.search(r"https?://|\b[a-z0-9-]+\.(com|org|io|ai|net|dev)\b", post1, re.I)
+    assert post1.startswith("GPU prices this week") and "gpuprice.becloudready.com" in post2
+
+
+def test_weekly_provider_names_match_dashboard():
+    ts = (Path(__file__).parent.parent / "nextjs-dashboard/src/lib/pricing.ts").read_text()
+    block = re.search(r"PROVIDER_NAMES: Record<string, string> = \{(.*?)\};", ts, re.S).group(1)
+    assert dict(re.findall(r'(\w+): "([^"]+)"', block)) == wp.PROVIDER_NAMES

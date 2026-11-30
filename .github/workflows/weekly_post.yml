@@ -1,0 +1,88 @@
+name: Weekly price post
+
+on:
+  schedule:
+    # Mondays 11:30 UTC, after the 03:25 UTC ingest that feeds gpuprice.becloudready.com
+    - cron: "30 11 * * 1"
+  workflow_dispatch: {}
+
+concurrency:
+  group: weekly-post
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # only used to push the weekly-charts branch
+    env:
+      SITE: https://gpuprice.becloudready.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install matplotlib
+
+      - name: Build chart and thread
+        run: |
+          set -euo pipefail
+          DATE="$(date -u +%Y-%m-%d)"
+          PREV="$(date -u -d '7 days ago' +%Y-%m-%d)"
+          echo "DATE=${DATE}" >> "$GITHUB_ENV"
+          python -m scraper.weekly_post \
+            --current "${SITE}/data/latest/all.json" \
+            --previous "${SITE}/data/history/${PREV}/all.json" \
+            --out-dir weekly --date "${DATE}"
+
+      - name: Publish to the weekly-charts branch
+        run: |
+          set -euo pipefail
+          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          rm -rf /tmp/wc
+          if git ls-remote --exit-code --heads "${REMOTE}" weekly-charts >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch weekly-charts "${REMOTE}" /tmp/wc
+          else
+            mkdir /tmp/wc && git -C /tmp/wc init --quiet -b weekly-charts
+            git -C /tmp/wc remote add origin "${REMOTE}"
+          fi
+          cp weekly/latest.json /tmp/wc/latest.json
+          if [ -f "weekly/${DATE}.png" ]; then cp "weekly/${DATE}.png" /tmp/wc/; fi
+          cd /tmp/wc
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit --quiet -m "Weekly post ${DATE}"
+          git push --quiet origin weekly-charts # GITHUB_TOKEN pushes do not trigger other workflows
+
+      - name: Check the published files are reachable
+        run: |
+          set -euo pipefail
+          BASE="https://raw.githubusercontent.com/${{ github.repository }}/weekly-charts"
+          for i in 1 2 3 4 5 6; do
+            if curl -sfI "${BASE}/latest.json" >/dev/null; then break; fi
+            sleep 10
+          done
+          curl -sfI "${BASE}/latest.json" >/dev/null || { echo "latest.json not reachable at ${BASE}"; exit 1; }
+          if [ -f "weekly/${DATE}.png" ]; then curl -sfI "${BASE}/${DATE}.png" >/dev/null || { echo "PNG not reachable"; exit 1; }; fi
+
+      - name: Fire the Claude scheduled task
+        env:
+          CLAUDE_TRIGGER_URL: ${{ secrets.CLAUDE_TRIGGER_URL }}
+          CLAUDE_TRIGGER_TOKEN: ${{ secrets.CLAUDE_TRIGGER_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLAUDE_TRIGGER_URL}" ] || [ -z "${CLAUDE_TRIGGER_TOKEN}" ]; then
+            echo "Trigger secrets not set; skipping."; exit 0
+          fi
+          if [ "$(python -c 'import json;print(json.load(open("weekly/latest.json"))["ok"])')" != "True" ]; then
+            echo "latest.json has ok=false; not firing."; exit 0
+          fi
+          curl -sS --fail-with-body -X POST "${CLAUDE_TRIGGER_URL}" \
+            -H "Authorization: Bearer ${CLAUDE_TRIGGER_TOKEN}" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+            -H "Content-Type: application/json" \
+            -d "{\"text\": \"Weekly data published for ${DATE}\"}"
