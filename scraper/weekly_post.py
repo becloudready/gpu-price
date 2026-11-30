@@ -98,12 +98,12 @@ def analyse(current: list[dict], previous: list[dict] | None) -> list[dict]:
             change = round((b / a - 1) * 100, 1)
         gpus.append({
             "gpu": gpu,
-            "cheapest_price": round(cheapest, 2),
-            "cheapest_provider": provider_name(cheapest_p),
-            "median_price": round(statistics.median(offers.values()), 2),
+            "cheapest": round(cheapest, 2),
+            "provider": provider_name(cheapest_p),
+            "median": round(statistics.median(offers.values()), 2),
             "providers": len(offers),
             "common_providers": len(common),
-            "change_pct": change,
+            "median_change_pct": change,
         })
     return gpus
 
@@ -115,8 +115,8 @@ def sanity(gpus: list[dict]) -> str | None:
     if not h100:
         return "no H100 offers"
     lo, hi = H100_RANGE
-    if not lo <= h100["cheapest_price"] <= hi:
-        return f"H100 cheapest ${h100['cheapest_price']:.2f} outside ${lo:.2f} to ${hi:.2f}"
+    if not lo <= h100["cheapest"] <= hi:
+        return f"H100 cheapest ${h100['cheapest']:.2f} outside ${lo:.2f} to ${hi:.2f}"
     return None
 
 
@@ -129,10 +129,10 @@ def pct(x: float) -> str:
 
 
 def build_thread(gpus: list[dict]) -> list[str]:
-    movers = sorted((g for g in gpus if g["change_pct"] is not None and round(g["change_pct"], 1) != 0),
-                    key=lambda g: -abs(g["change_pct"]))[:2]
-    cheap = [f"{g['gpu']} {money(g['cheapest_price'])} {g['cheapest_provider']}" for g in gpus]
-    mover_lines = [f"{g['gpu']} {money(g['median_price'])} {pct(g['change_pct'])}" for g in movers]
+    movers = sorted((g for g in gpus if g["median_change_pct"] is not None and round(g["median_change_pct"], 1) != 0),
+                    key=lambda g: -abs(g["median_change_pct"]))[:2]
+    cheap = [f"{g['gpu']} {money(g['cheapest'])} {g['provider']}" for g in gpus]
+    mover_lines = [f"{g['gpu']} {money(g['median'])} {pct(g['median_change_pct'])}" for g in movers]
 
     def render(c: list[str], m: list[str]) -> str:
         text = "GPU prices this week (on-demand, $/GPU-hr)\n\nCheapest:\n" + "\n".join(c)
@@ -166,7 +166,7 @@ def draw_chart(gpus: list[dict], date: str, path: Path) -> None:
 
     ax = fig.add_axes([0.14, 0.17, 0.43, 0.6], facecolor="white")
     n = len(gpus)
-    top = max(g["median_price"] for g in gpus)
+    top = max(g["median"] for g in gpus)
     ys = list(range(n - 1, -1, -1))
 
     def colour(ch):
@@ -175,11 +175,11 @@ def draw_chart(gpus: list[dict], date: str, path: Path) -> None:
         return ORANGE if ch > 0 else AZURE
 
     for y, g in zip(ys, gpus):
-        ax.barh(y, g["median_price"], height=0.56, color=colour(g["change_pct"]), zorder=3)
-        label = money(g["median_price"])
-        ch = g["change_pct"]
+        ax.barh(y, g["median"], height=0.56, color=colour(g["median_change_pct"]), zorder=3)
+        label = money(g["median"])
+        ch = g["median_change_pct"]
         label += "   " + (pct(ch) if ch is not None else "n/a")
-        ax.text(g["median_price"] + top * 0.02, y, label, va="center", ha="left", fontsize=15,
+        ax.text(g["median"] + top * 0.02, y, label, va="center", ha="left", fontsize=15,
                 fontweight="bold", color=NAVY)
     ax.set_yticks(ys)
     ax.set_yticklabels([g["gpu"] for g in gpus], fontsize=17, fontweight="bold", color=NAVY)
@@ -203,9 +203,9 @@ def draw_chart(gpus: list[dict], date: str, path: Path) -> None:
     for i, g in enumerate(gpus):
         y = 0.715 - i * row_h
         fig.text(0.64, y, g["gpu"], fontsize=18, fontweight="bold", color="white", va="top")
-        fig.text(0.935, y, money(g["cheapest_price"]), fontsize=18, fontweight="bold", color="white",
+        fig.text(0.935, y, money(g["cheapest"]), fontsize=18, fontweight="bold", color="white",
                  va="top", ha="right")
-        fig.text(0.64, y - 0.037, g["cheapest_provider"], fontsize=12.5, color=GREY, va="top")
+        fig.text(0.64, y - 0.037, g["provider"], fontsize=12.5, color=GREY, va="top")
 
     fig.text(0.05, 0.03, "Source: gpuprice.becloudready.com", fontsize=13, color=MUTED, va="bottom")
     fig.text(0.95, 0.03, "beCloudReady", fontsize=15, fontweight="bold", color=NAVY, va="bottom", ha="right")

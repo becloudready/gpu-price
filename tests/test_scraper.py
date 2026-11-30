@@ -119,15 +119,15 @@ def test_weekly_excludes_out_of_stock_and_non_on_demand():
     rows = [wrow("a", "H100", 2.0, availability="out_of_stock"), wrow("a", "H100", 2.5),
             wrow("b", "H100", 1.0, pricing="spot"), wrow("c", "H100", 0), wrow("d", "H100", 3.0, availability="in_stock")]
     h100 = wp.analyse(rows, None)[0]
-    assert (h100["cheapest_price"], h100["cheapest_provider"], h100["providers"]) == (2.5, "A", 2)  # unknown id: capitalised, like the dashboard
+    assert (h100["cheapest"], h100["provider"], h100["providers"]) == (2.5, "A", 2)  # unknown id: capitalised, like the dashboard
 
 
 def test_weekly_change_is_like_for_like():
     prev = [wrow(p, "H100", 2.0) for p in "abc"]
     cur = [wrow(p, "H100", 3.0) for p in "abc"] + [wrow("new", "H100", 0.5)]  # new provider must not move the change
     h100 = wp.analyse(cur, prev)[0]
-    assert h100["change_pct"] == 50.0 and h100["common_providers"] == 3
-    assert wp.analyse(cur[:2], prev)[0]["change_pct"] is None  # fewer than 3 providers in common
+    assert h100["median_change_pct"] == 50.0 and h100["common_providers"] == 3
+    assert wp.analyse(cur[:2], prev)[0]["median_change_pct"] is None  # fewer than 3 providers in common
 
 
 def test_weekly_sanity_failure_writes_ok_false(tmp_path):
@@ -143,7 +143,7 @@ def test_weekly_post1_fits_and_has_no_url():
     cur = full_snapshot({"a": 3.3, "b": 3.3, "c": 3.3})
     gpus = wp.analyse(cur, prev)
     for g in gpus:
-        g["cheapest_provider"] = "A Very Long Provider Name Inc"  # force trimming
+        g["provider"] = "A Very Long Provider Name Inc"  # force trimming
     post1, post2 = wp.build_thread(gpus)
     assert len(post1) <= 280
     assert not re.search(r"https?://|\b[a-z0-9-]+\.(com|org|io|ai|net|dev)\b", post1, re.I)
