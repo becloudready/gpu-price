@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-30",
+  "ok": true,
+  "reason": null,
+  "gpus": [
+    {
+      "gpu": "H100",
+      "cheapest": 2.5,
+      "provider": "Hyperstack",
+      "median": 3.79,
+      "providers": 17,
+      "common_providers": 16,
+      "median_change_pct": 0.0
+    },
+    {
+      "gpu": "H200",
+      "cheapest": 3.0,
+      "provider": "Koyeb",
+      "median": 5.7,
+      "providers": 12,
+      "common_providers": 12,
+      "median_change_pct": 0.0
+    },
+    {
+      "gpu": "B200",
+      "cheapest": 5.5,
+      "provider": "Koyeb",
+      "median": 9.14,
+      "providers": 10,
+      "common_providers": 10,
+      "median_change_pct": 2.2
+    },
+    {
+      "gpu": "B300",
+      "cheapest": 7.49,
+      "provider": "Civo",
+      "median": 11.49,
+      "providers": 7,
+      "common_providers": 7,
+      "median_change_pct": 0.0
+    },
+    {
+      "gpu": "A100 80GB",
+      "cheapest": 1.09,
+      "provider": "Thundercompute",
+      "median": 2.09,
+      "providers": 17,
+      "common_providers": 17,
+      "median_change_pct": 0.0
+    },
+    {
+      "gpu": "GH200",
+      "cheapest": 2.59,
+      "provider": "Lambda",
+      "median": 4.54,
+      "providers": 2,
+      "common_providers": 2,
+      "median_change_pct": null
+    }
+  ],
+  "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/2026-11-30.png",
+  "thread": [
+    "GPU prices this week (on-demand, $/GPU-hr)\n\nCheapest:\nH100 $2.50 Hyperstack\nH200 $3.00 Koyeb\nB200 $5.50 Koyeb\nB300 $7.49 Civo\nA100 80GB $1.09 Thundercompute\nGH200 $2.59 Lambda\n\nMedian across providers, vs last week:\nB200 $9.14 +2.2%",
+    "Daily on-demand prices for 30+ GPUs across neoclouds and hyperscalers, updated every day:\nhttps://gpuprice.becloudready.com"
+  ]
+}
