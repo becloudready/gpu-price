@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Callable, Optional
 
-from gpuprice.sources import (civo, coreweave, gpuhunt, jarvislabs, koyeb, linode, lium, runcrate, runpod, shadeform,
+from gpuprice.sources import (civo, cloudgpu, coreweave, gpuhunt, jarvislabs, koyeb, linode, lium, runcrate, runpod, shadeform,
                               thundercompute, together, verda, vultr)
 
 
@@ -46,6 +46,7 @@ def build() -> dict[str, Job]:
     # Contributed by surcyf123 (Lium) and heydryft (Runcrate), who run or work with these providers.
     jobs["lium"] = Job("lium", lium.fetch, 5, "direct_api")
     jobs["runcrate"] = Job("runcrate", runcrate.fetch, 3, "direct_api")
+    jobs["cloudgpu"] = Job("cloudgpu", cloudgpu.fetch, 10, "direct_api")  # feed shape from cloudgpuapp's PR #7
     # Public pricing pages (HTML). Fragile by nature: each parser raises LayoutChanged when its
     # anchor text disappears, and min_rows catches a table that silently shrinks.
     for name, mod, min_rows in [("coreweave", coreweave, 8), ("together", together, 4), ("jarvislabs", jarvislabs, 6),
