@@ -1,0 +1,27 @@
+name: Freshness check
+
+# Dead man's switch: fails if the ingest did not run at all (disabled workflow, expired
+# secret, GitHub outage), which the ingest job itself cannot report.
+on:
+  schedule:
+    - cron: "45 9 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    env:
+      GPUP_STORAGE: s3
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -e .
+      - run: gpup freshness --max-age-hours 30

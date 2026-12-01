@@ -1,0 +1,23 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Same Worker name and domain as the public dashboard this replaces, so `wrangler deploy`
+	// swaps the live site in place and `wrangler rollback` can bring the old version back.
+	"name": "gpu-price",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-03-17",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": { "binding": "ASSETS", "directory": ".open-next/assets" },
+	"services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "gpu-price" }],
+	"routes": [{ "pattern": "gpuprice.becloudready.com", "custom_domain": true }],
+	"observability": { "enabled": true },
+	"upload_source_maps": true,
+	// Non-secret settings. Secrets (never put these here):
+	//   wrangler secret put GPU_PRICE_AWS_ACCESS_KEY_ID
+	//   wrangler secret put GPU_PRICE_AWS_SECRET_ACCESS_KEY
+	"vars": {
+		"NEXT_PUBLIC_SITE_URL": "https://gpuprice.becloudready.com",
+		"NEXT_PUBLIC_DATA_BASE_URL": "/data",
+		"S3_BUCKET": "gpu-price-data-437642028138",
+		"AWS_REGION": "us-east-1"
+	}
+}

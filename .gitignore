@@ -33,3 +33,8 @@ next-env.d.ts
 .DS_Store
 .idea/
 .vscode/
+*.egg-info/
+/lake/
+/lake*/
+/legacy-history/
+reports/

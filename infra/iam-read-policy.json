@@ -1,0 +1,21 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadPublishedOnly",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:aws:s3:::gpu-price-data-437642028138/latest/*",
+        "arn:aws:s3:::gpu-price-data-437642028138/published/*"
+      ]
+    },
+    {
+      "Sid": "ListSoMissingKeysReturn404",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::gpu-price-data-437642028138",
+      "Condition": { "StringLike": { "s3:prefix": ["latest/*", "published/*"] } }
+    }
+  ]
+}

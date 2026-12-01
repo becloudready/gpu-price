@@ -1,74 +1,36 @@
-# GPU Cloud Pricing
+# gpu-price
 
-**Compare GPU rental prices across neo cloud providers — updated nightly.**
+Open-source GPU cloud price tracker: https://gpuprice.becloudready.com. This repo holds the ingestion and
+data-quality pipeline, the Next.js dashboard (`dashboard/`, Cloudflare Workers) and the daily social post generator
+(`src/gpuprice/daily_post.py`).
 
-A real-time dashboard for developers, AI engineers, and ML researchers who need to find the cheapest H100, A100, L40S, or B200 GPU instances for training, fine-tuning, or inference workloads. Browse pricing from AWS, Azure, GCP, Oracle, RunPod, Lambda Labs, Nebius, Crusoe and more in one place — no vendor lock-in, no sign-up required.
-
-**Live:** [gpuprice.becloudready.com](https://gpuprice.becloudready.com)
-
----
-
-## What it does
-
-- **Nightly price scraping** 
-- **Real-time comparison dashboard** 
-- **Historical price charts** 
-- **Multi-GPU comparison** 
-- **Filters** 
-
-### Data sources
-
-Prices come from machine-readable sources, not HTML scraping. Each source is an independent job: if one fails, its last good data is kept and flagged `stale` in `meta.json`.
-
-| Source | Providers |
-|---|---|
-| [dstack gpuhunt catalog](https://github.com/dstackai/gpuhunt) | AWS, Azure, GCP, Oracle, Lambda, RunPod, Nebius, Verda, CloudRift |
-| Shadeform marketplace API | Crusoe, Denvr, Massed Compute, Paperspace, Hyperstack, Scaleway, Latitude and others |
-| Akamai/Linode API | Linode |
-| Vultr API | Vultr |
-| [Lium public nodes feed](https://docs.lium.io/developers/public-nodes-feed) | Lium |
-| Runcrate price feed | Runcrate |
-
-All prices are on-demand USD per GPU-hour (spot, reserved and fractional-GPU offers are excluded). Rows outside per-model sanity bounds are quarantined, not published.
-
----
-
-## Repository layout
+Ingestion and data-quality pipeline for GPU cloud prices. Daily snapshots go into a
+partitioned data lake (Parquet on Cloudflare R2, or a local directory). The raw lake lives in a private
+S3 bucket; the website serves a curated subset of it.
 
 ```
-scraper/             Python scrapers + merge step (run nightly by GitHub Actions)
-  sources/           one module per upstream source
-  schema.py          normalized Offer schema, GPU naming, sanity bounds
-  run_all.py         runs each job independently, with stale fallback
-  merge.py           merges job files into all.json, all.csv, meta.json
-tests/               pytest suite for the scraper
-nextjs-dashboard/    Next.js frontend, deployed to Cloudflare Workers via OpenNext
-.github/workflows/   nightly scrape and upload to R2
+pip install -e '.[dev]'
+gpup jobs                          # list sources
+gpup ingest                        # fetch everything into ./lake (local, no credentials)
+gpup ingest --only runpod verda    # subset, does not rebuild latest/
+gpup --storage r2 ingest --strict  # production: R2, non-zero exit if any job failed
+gpup freshness                     # is latest/ recent enough?
+pytest
 ```
 
-## Local development
+See `docs/ARCHITECTURE.md` (design, lake layout, quality gates), `docs/SOURCES.md` (every
+source, what is open, what is not), `docs/RUNBOOK.md` (operations, backfill, triage).
 
-### Scrapers (Python 3.11+)
+## Contributing a provider
 
-```bash
-pip install -r scraper/requirements.txt
-python -m scraper.run_all --out-dir data --raw-dir raw
-python -m scraper.merge --data-dir data
-pip install -r scraper/requirements-dev.txt && python -m pytest tests
-```
+Add `src/gpuprice/sources/<name>.py` with `parse()` and `fetch(raw)`, register it in `src/gpuprice/registry.py`, and add an
+offline test with a small fixture. Prices must be USD per GPU-hour; keep spot as `pricing="spot"`, skip unmappable
+names. If you work for the provider, say so in the PR. Pull requests from first-time contributors need a maintainer
+to approve the CI run; a merged source module runs in the daily ingest, so review is by hand.
 
-### Dashboard (Node.js 18+)
+## Credits
 
-```bash
-cd nextjs-dashboard
-npm install
-npm run dev
-```
+Lium (`surcyf123`) and Runcrate (`heydryft`) sources were contributed by their authors, via PRs #5 and #6 on the
+original `gpu-price` repo. Maintenance sessions use labagent (https://github.com/becloudready/labagent).
 
-Open [http://localhost:3000](http://localhost:3000).
-
----
-
-## License
-
-Apache 2.0
+History: this repo was formed by merging the former private `gpu-price-data` repo into the original `gpu-price` repo.
