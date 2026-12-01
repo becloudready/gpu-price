@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
@@ -307,7 +308,17 @@ def pick_extras(a: dict, skip: set, limit: int, minimum: int) -> list[str]:
     return [g["gpu"] for g in chosen]
 
 
-def last_post() -> str:
+def gpu_url(gpu: str) -> str:
+    """Deep link to the page for one GPU, tagged so the daily thread's traffic is measurable."""
+    slug = re.sub(r"[^a-z0-9]+", "-", re.sub(r"\s+\d+\s?GB$", "", gpu, flags=re.I).lower()).strip("-")  # pages are per family
+    return f"{SITE}/gpu/{slug}?utm_source=x&utm_medium=social&utm_campaign=daily_thread"
+
+
+def last_post(gpu: dict | None = None) -> str:
+    """Closing post with the only URL in the thread: the lead GPU's page, else the home page."""
+    if gpu:
+        return (f"Full {gpu['gpu']} price table across {gpu['providers']} providers, with history and a cost calculator, "
+                f"updated daily:\n{gpu_url(gpu['gpu'])}")
     return ("Daily on-demand prices for 30+ GPUs across neoclouds and hyperscalers, updated every day:\n"
             f"{SITE}")
 
@@ -322,7 +333,7 @@ def build_thread(a: dict) -> list[str]:
     minimum = max(0, 5 - (1 + len(order) + len(repricing) + 1))
     extras = pick_extras(a, skip, room, minimum)
     return ([post1(a)] + [gpu_post(a["gpus"][x]) for x in order] + repricing
-            + [gpu_post(a["gpus"][x], skip) for x in extras] + [last_post()])
+            + [gpu_post(a["gpus"][x], skip) for x in extras] + [last_post(a["gpus"][order[0]] if order else None)])
 
 
 def check_thread(posts: list[str]) -> str | None:

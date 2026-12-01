@@ -113,3 +113,12 @@ def test_daily_provider_names_match_dashboard_except_short_forms():
     dash = dict(re.findall(r'(\w+): "([^"]+)"', block))
     assert dp.PROVIDER_NAMES == dash
     assert {k: v for k, v in dp.NAMES.items() if k in dash and k not in dp.SHORT} == {k: v for k, v in dash.items() if k not in dp.SHORT}
+
+
+def test_last_post_deep_links_to_lead_gpu_with_utm_and_fits_limit():
+    spec = market({("B200", "a"): series((3, 9.0), base=8.0)})
+    posts = dp.build_thread(dp.analyse(daily_data(spec)))
+    last = posts[-1]
+    assert "/gpu/" in last and "utm_source=x" in last and "utm_campaign=daily_thread" in last
+    assert len(last) <= dp.POST_LIMIT and not any("http" in p for p in posts[:-1])
+    assert dp.gpu_url("A100 80GB").startswith("https://gpuprice.becloudready.com/gpu/a100?")

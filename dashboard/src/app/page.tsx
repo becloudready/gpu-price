@@ -20,7 +20,7 @@ const jsonLd = {
       name: "GPU Cloud Pricing",
       url: siteUrl,
       description:
-        "Compare GPU rental prices across neo cloud providers in real-time. Updated nightly.",
+        "Compare GPU rental prices across neo cloud providers in real-time. Updated daily.",
       potentialAction: {
         "@type": "SearchAction",
         target: { "@type": "EntryPoint", urlTemplate: `${siteUrl}/?q={search_term_string}` },
@@ -48,7 +48,7 @@ const jsonLd = {
         "60-day historical price charts per GPU SKU",
         "Filter by cloud provider, GPU type, and GPU count",
         "Side-by-side GPU spec and price comparison (up to 4 GPUs)",
-        "Pricing data updated nightly",
+        "Pricing data updated daily",
         "Downloadable JSON and CSV datasets",
       ],
       audience: {

@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const d = await load(slug);
   if (!d) return {};
   const title = `${d.family} GPU Cloud Pricing: From ${usd(d.stats.min)}/hr Across ${d.stats.providers} Providers`;
-  const description = `Compare ${d.family} rental prices per GPU-hour across ${d.stats.providers} cloud providers. Lowest listed price: ${usd(d.stats.min)}/hr on ${providerName(d.stats.cheapest.provider)}. Median ${usd(d.stats.median)}/hr. Updated nightly.`;
+  const description = `Compare ${d.family} rental prices per GPU-hour across ${d.stats.providers} cloud providers. Lowest listed price: ${usd(d.stats.min)}/hr on ${providerName(d.stats.cheapest.provider)}. Median ${usd(d.stats.median)}/hr. Updated daily.`;
   return {
     title: { absolute: title },
     description,
