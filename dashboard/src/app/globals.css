@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: .dark on <html> activates dark: variants */
+@variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  /* Primary: blood orange (becloudready.com red) */
+  --color-brand-50:  #fff1ee;
+  --color-brand-100: #ffe0d9;
+  --color-brand-300: #ff9b87;
+  --color-brand:     #e8482f;
+  --color-brand-600: #cf3a22;
+  --color-brand-700: #a82d19;
+
+  /* Secondary: azure (becloudready.com azure) */
+  --color-azure-50:  #eff9ff;
+  --color-azure-100: #daf0ff;
+  --color-azure-200: #b3e3ff;
+  --color-azure-300: #7dd0ff;
+  --color-azure:     #3eadf3;
+  --color-azure-500: #1a93e0;
+  --color-azure-600: #1276c0;
+  --color-azure-700: #1460a0;
+
+  --font-sans:  var(--font-geist-sans);
+  --font-mono:  var(--font-geist-mono);
+  --font-geist: var(--font-geist-sans);
+}
+
+/* Navy surface used by the becloudready.com footer */
+.bg-brand-dark {
+  background-color: #0a1f5c;
+  background-image: linear-gradient(135deg, #06133a 0%, #2a1470 55%, #1460a0 100%);
+}
+
+::selection { background: #3eadf3; color: #ffffff; }
+html { scroll-behavior: smooth; }
+
+/* Chart CSS variables — swapped by theme */
+:root {
+  --chart-grid:  #e2e8f0;
+  --chart-axis:  #64748b;
+  --chart-tip-bg: #ffffff;
+  --chart-tip-border: #e2e8f0;
+  --chart-tip-label: #475569;
+}
+html.dark {
+  --chart-grid:  #27272a;
+  --chart-axis:  #71717a;
+  --chart-tip-bg: #18181b;
+  --chart-tip-border: #3f3f46;
+  --chart-tip-label: #a1a1aa;
+}
+
+/* Shimmer skeleton animation */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #ffffff;
+  color: #0f172a;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+html.dark body {
+  background-color: #09090b;
+  color: #fafafa;
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #f4f4f5 25%, #e4e4e7 50%, #f4f4f5 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+html.dark .shimmer {
+  background: linear-gradient(90deg, #18181b 25%, #27272a 50%, #18181b 75%);
+  background-size: 200% 100%;
+}
+
+/* Bottom drawer */
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+.drawer-enter { animation: slide-up 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.backdrop-enter { animation: fade-in 0.2s ease-out; }
+
+/* Thin scrollbar */
+::-webkit-scrollbar         { width: 4px; height: 4px; }
+::-webkit-scrollbar-track   { background: transparent; }
+::-webkit-scrollbar-thumb   { background: #cbd5e1; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+html.dark ::-webkit-scrollbar-thumb { background: #3f3f46; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #52525b; }

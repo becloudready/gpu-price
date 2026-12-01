@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           DATE="$(date -u +%Y-%m-%d)"
           echo "DATE=${DATE}" >> "$GITHUB_ENV"
-          python -m scraper.daily_post --input "${SITE}/data/trends/daily.json" --out-dir daily --date "${DATE}"
+          PYTHONPATH=src python -m gpuprice.daily_post --input "${SITE}/data/trends/daily.json" --out-dir daily --date "${DATE}"
 
       - name: Publish to the weekly-charts branch
         run: |

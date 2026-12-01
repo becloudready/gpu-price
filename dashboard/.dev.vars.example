@@ -1,0 +1,8 @@
+# Copy to .dev.vars (gitignored). Local dev and `npm run preview` read it like Worker secrets.
+# Use a READ-ONLY key (infra/iam-read-policy.json), never the ingest write key.
+GPU_PRICE_AWS_ACCESS_KEY_ID=
+GPU_PRICE_AWS_SECRET_ACCESS_KEY=
+# Only for temporary credentials:
+# GPU_PRICE_AWS_SESSION_TOKEN=
+S3_BUCKET=gpu-price-data-437642028138
+AWS_REGION=us-east-1
