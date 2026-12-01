@@ -49,16 +49,17 @@
   "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/2026-12-01.png",
   "image_alt": "Horizontal bar charts of the cheapest on-demand price per GPU-hour from each provider for H100 (24 providers, median $3.25) and B200 (12 providers, median $9.14), snapshot of Dec 1.",
   "thread": [
-    "GPU prices this week: H100 flat, B200 up 6.9%\n\nKey moves:\nCoreWeave B200 $8.60 to $14.38 and 5 more GPUs (Dec 1)\nIMWT H100 $2.48 to $3.13 and 2 more GPUs (Nov 26)\nRunPod B300 $8.99 to $10.49 and 1 more GPU (Nov 26)",
-    "B200: the median across 12 providers rose from $8.55 to $9.14 this week, after CoreWeave's B200 went from $8.60 to $14.38 on Dec 1 and RunPod's B200 went from $7.99 to $8.99 on Nov 26. Cheapest: $3.74 (BoostRun). AWS is at $14.24, 1.6x the median.",
-    "H100: the median across 24 providers stayed at $3.25 per GPU-hour. CoreWeave went from $6.16 to $8.07 on Dec 1; IMWT went from $2.48 to $3.13 on Nov 26. Cheapest: $1.66 (Latitude). AWS is at $6.88, about twice the median.",
+    "This week in GPU pricing: H100 flat, B200 up 6.9%\n\nWho moved:\nCoreWeave B200 $8.60 to $14.38 and 5 more GPUs (Dec 1)\nIMWT H100 $2.48 to $3.13 and 2 more GPUs (Nov 26)\nRunPod B300 $8.99 to $10.49 and 1 more GPU (Nov 26)",
+    "B200: the median across 12 providers rose from $8.55 to $9.14 this week, after CoreWeave's B200 went from $8.60 to $14.38 on Dec 1 and RunPod's B200 went from $7.99 to $8.99 on Nov 26. Best price: $3.74 (BoostRun). AWS lists it at $14.24, 1.6x the median.",
+    "Across 24 providers, the H100 median stayed at $3.25 per GPU-hour. CoreWeave went from $6.16 to $8.07 on Dec 1; IMWT went from $2.48 to $3.13 on Nov 26. Lowest listed: $1.66 (Latitude). For comparison, AWS charges $6.88, about twice the median.",
     "CoreWeave's listed on-demand prices changed on 6 GPUs on Dec 1: L40 $1.25 to $2.65, RTX PRO 6000 $2.50 to $4.90, B200 $8.60 to $14.38, L40S $2.25 to $3.30, H100 $6.16 to $8.07, H200 $6.31 to $8.14.",
-    "RTX PRO 6000: the median across 16 providers was little changed at $2.20 per GPU-hour. IMWT went from $1.25 to $2.21 on Nov 26; CloudRift went from $1.95 to $2.10 on Dec 1. Cheapest: $0.99 (BoostRun). AWS is at $3.36, 1.5x the median.",
-    "RTX 6000 Ada: the median across 5 providers stayed at $1.09 per GPU-hour. Massed Compute went from $0.97 to $0.74 on Nov 26. Cheapest: $0.60 (BoostRun).",
-    "Daily on-demand prices for 30+ GPUs across neoclouds and hyperscalers, updated every day:\nhttps://gpuprice.becloudready.com"
+    "RTX PRO 6000 median across 16 providers was little changed at $2.20 per GPU-hour. IMWT went from $1.25 to $2.21 on Nov 26; CloudRift went from $1.95 to $2.10 on Dec 1. Cheapest listed: $0.99 (BoostRun). For comparison, AWS charges $3.36, 1.5x the median.",
+    "Across 5 providers, the RTX 6000 Ada median stayed at $1.09 per GPU-hour. Massed Compute went from $0.97 to $0.74 on Nov 26. Cheapest listed: $0.60 (BoostRun).",
+    "Compare all 12 B200 providers, with price history:\nhttps://gpuprice.becloudready.com/gpu/b200?utm_source=x&utm_medium=social&utm_campaign=daily_thread\n\nMissing a provider or a wrong price? Open source, PRs welcome:\nhttps://github.com/becloudready/gpu-price"
   ],
   "warnings": [
     "CoreWeave moved 4 GPU prices by 47% or more (L40 $1.25 to $2.65, RTX PRO 6000 $2.50 to $4.90, B200 $8.60 to $14.38); check the provider's page before reading it as a market move",
     "IMWT moved 1 GPU price by 77% or more (RTX PRO 6000 $1.25 to $2.21); check the provider's page before reading it as a market move"
-  ]
+  ],
+  "post_delay_minutes": 42
 }
