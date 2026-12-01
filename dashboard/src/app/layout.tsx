@@ -21,12 +21,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
   title: {
-    default: "GPU Cloud Pricing: Compare H100, H200, B200 & A100 Price per Hour Across Neo Clouds",
+    default: "Cloud GPU Pricing Compared Daily: H100, H200, B200",
     template: "%s | GPU Cloud Pricing",
   },
 
   description:
-    "Compare GPU rental prices in real-time across AWS, Azure, GCP, RunPod, Lambda Labs, Nebius, Crusoe and more. Find the cheapest H100, A100, and L40S instances for AI training, ML inference, and GPU-intensive workloads. Updated nightly.",
+    "Compare GPU rental prices in real-time across AWS, Azure, GCP, RunPod, Lambda Labs, Nebius, Crusoe and more. Find the cheapest H100, A100, and L40S instances for AI training, ML inference, and GPU-intensive workloads. Updated daily.",
 
   keywords: [
     // GPU models
@@ -86,17 +86,19 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName: "GPU Cloud Pricing",
     images: [
-      { url: "/og-image.png", width: 1200, height: 630, alt: "GPU Price: cloud GPU prices, compared nightly" },
+      { url: "/og-image.png", width: 1200, height: 630, alt: "GPU Price: cloud GPU prices, compared daily" },
     ],
-    title: "GPU Cloud Pricing: Compare H100, H200, B200 & A100 Across Neo Clouds",
+    title: "Cloud GPU Pricing Compared Daily: H100, H200, B200 & A100",
     description:
       "Real-time GPU rental pricing across AWS, Azure, GCP, RunPod, Lambda Labs, Nebius, Crusoe and more. Find the best GPU prices for AI training, ML inference, and GPU workloads. Updated daily.",
   },
 
   twitter: {
     card: "summary_large_image",
+    site: "@kchandanAI",
+    creator: "@kchandanAI",
     images: ["/og-image.png"],
-    title: "GPU Cloud Pricing — Compare GPU Rentals Across Neo Clouds",
+    title: "Cloud GPU Pricing Compared Daily: H100, H200, B200",
     description:
       "Real-time GPU pricing across AWS, RunPod, Lambda Labs and more. Find the cheapest H100, A100 for your AI and ML workloads.",
   },

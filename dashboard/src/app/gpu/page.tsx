@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { absolute: "Cloud GPU Prices by Model: H100, A100, L40S, H200, B200 and More" },
   description:
-    "Hourly cloud rental price for every major data-center GPU, ranked by lowest on-demand $/GPU-hour across 19 providers. Updated nightly.",
+    "Hourly cloud rental price for every major data-center GPU, ranked by lowest on-demand $/GPU-hour across 19 providers. Updated daily.",
   alternates: { canonical: "/gpu" },
 };
 
