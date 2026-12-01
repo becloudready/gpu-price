@@ -21,7 +21,9 @@ pytest
 See `docs/ARCHITECTURE.md` (design, lake layout, quality gates), `docs/SOURCES.md` (every
 source, what is open, what is not), `docs/RUNBOOK.md` (operations, backfill, triage).
 
-## Contributing a provider
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide and `src/gpuprice/sources/_template.py` as a starting point.
+
+## Contributing a provider (summary)
 
 Add `src/gpuprice/sources/<name>.py` with `parse()` and `fetch(raw)`, register it in `src/gpuprice/registry.py`, and add an
 offline test with a small fixture. Prices must be USD per GPU-hour; keep spot as `pricing="spot"`, skip unmappable
