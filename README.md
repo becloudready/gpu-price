@@ -38,7 +38,7 @@ pip install -e '.[dev]'
 gpup jobs                          # list sources
 gpup ingest                        # fetch everything into ./lake (local, no credentials)
 gpup ingest --only runpod verda    # subset, does not rebuild latest/
-gpup --storage r2 ingest --strict  # production: R2, non-zero exit if any job failed
+gpup --storage s3 ingest --strict  # production: S3, non-zero exit if any job failed
 gpup freshness                     # is latest/ recent enough?
 pytest
 ```
