@@ -12,6 +12,9 @@ workflow exists to catch changes.
 | shadeform | aggregator | `api.shadeform.ai/v1/instances/types` (no key) | many neoclouds; keeps out-of-stock offers with availability |
 | linode | direct_api | Linode public types API | |
 | vultr | direct_api | Vultr public plans API | |
+| cloudgpu | direct_api | cloudgpu.app/gpu-prices.json | usd_per_hour treated as per GPU (matches their pricing page); spot SKUs flagged; vendor to confirm |
+| lium | direct_api | Lium public nodes feed | contributed by surcyf123; spot nodes kept as pricing=spot |
+| runcrate | direct_api | Runcrate gpu-pricing feed | contributed by heydryft |
 | coreweave | html | coreweave.com/pricing | instance price / GPU count; on-demand and spot; "Contact sales" cards skipped |
 | together | html | together.ai/pricing, "GPU Clusters" table | HGX nodes (8 GPUs); on-demand and preemptible (spot). The "Dedicated Inference" table is a different product and is ignored |
 | jarvislabs | html | jarvislabs.ai/pricing | 1-GPU instances; on-demand and spot |
