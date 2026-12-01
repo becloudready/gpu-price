@@ -1,66 +1,64 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-01",
+  "data_date": "2026-12-01",
+  "window_start": "2026-11-24",
   "ok": true,
   "reason": null,
   "gpus": [
     {
-      "gpu": "H100",
-      "cheapest": 1.99,
-      "provider": "Latitude",
-      "median": 3.89,
-      "providers": 16,
-      "common_providers": 15,
-      "median_change_pct": 0.0
-    },
-    {
-      "gpu": "H200",
-      "cheapest": 3.0,
-      "provider": "Koyeb",
-      "median": 5.7,
-      "providers": 12,
-      "common_providers": 12,
-      "median_change_pct": 0.0
+      "gpu": "A100 80GB",
+      "cheapest": 1.09,
+      "provider": "Thunder Compute",
+      "median": 2.09,
+      "median_change_pct": 0.0,
+      "providers": 17
     },
     {
       "gpu": "B200",
-      "cheapest": 5.5,
-      "provider": "Koyeb",
+      "cheapest": 3.74,
+      "provider": "BoostRun",
       "median": 9.14,
-      "providers": 10,
-      "common_providers": 10,
-      "median_change_pct": 2.2
+      "median_change_pct": 6.9,
+      "providers": 12
     },
     {
       "gpu": "B300",
       "cheapest": 7.49,
       "provider": "Civo",
-      "median": 11.49,
-      "providers": 7,
-      "common_providers": 7,
-      "median_change_pct": 0.0
+      "median": 10.99,
+      "median_change_pct": 10.42,
+      "providers": 10
     },
     {
-      "gpu": "A100 80GB",
-      "cheapest": 1.09,
-      "provider": "Thundercompute",
-      "median": 2.09,
-      "providers": 17,
-      "common_providers": 17,
-      "median_change_pct": 0.0
+      "gpu": "H100",
+      "cheapest": 1.66,
+      "provider": "Latitude",
+      "median": 3.25,
+      "median_change_pct": 0.0,
+      "providers": 24
     },
     {
-      "gpu": "GH200",
-      "cheapest": 2.59,
-      "provider": "Lambda",
-      "median": 4.54,
-      "providers": 2,
-      "common_providers": 2,
-      "median_change_pct": null
+      "gpu": "H200",
+      "cheapest": 3.0,
+      "provider": "Horizon",
+      "median": 4.94,
+      "median_change_pct": 0.0,
+      "providers": 14
     }
   ],
-  "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/2026-11-30.png",
+  "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/2026-12-01.png",
+  "image_alt": "Horizontal bar charts of the cheapest on-demand price per GPU-hour from each provider for H100 (24 providers, median $3.25) and B200 (12 providers, median $9.14), snapshot of Dec 1.",
   "thread": [
-    "GPU prices this week (on-demand, $/GPU-hr)\n\nCheapest:\nH100 $1.99 Latitude\nH200 $3.00 Koyeb\nB200 $5.50 Koyeb\nB300 $7.49 Civo\nA100 80GB $1.09 Thundercompute\nGH200 $2.59 Lambda\n\nMedian across providers, vs last week:\nB200 $9.14 +2.2%",
+    "GPU prices this week: H100 flat, B200 up 6.9%\n\nKey moves:\nCoreWeave B200 $8.60 to $14.38 and 5 more GPUs (Dec 1)\nIMWT H100 $2.48 to $3.13 and 2 more GPUs (Nov 26)\nRunPod B300 $8.99 to $10.49 and 1 more GPU (Nov 26)",
+    "B200: the median across 12 providers rose from $8.55 to $9.14 this week, after CoreWeave's B200 went from $8.60 to $14.38 on Dec 1 and RunPod's B200 went from $7.99 to $8.99 on Nov 26. Cheapest: $3.74 (BoostRun). AWS is at $14.24, 1.6x the median.",
+    "H100: the median across 24 providers stayed at $3.25 per GPU-hour. CoreWeave went from $6.16 to $8.07 on Dec 1; IMWT went from $2.48 to $3.13 on Nov 26. Cheapest: $1.66 (Latitude). AWS is at $6.88, about twice the median.",
+    "CoreWeave's listed on-demand prices changed on 6 GPUs on Dec 1: L40 $1.25 to $2.65, RTX PRO 6000 $2.50 to $4.90, B200 $8.60 to $14.38, L40S $2.25 to $3.30, H100 $6.16 to $8.07, H200 $6.31 to $8.14.",
+    "RTX PRO 6000: the median across 16 providers was little changed at $2.20 per GPU-hour. IMWT went from $1.25 to $2.21 on Nov 26; CloudRift went from $1.95 to $2.10 on Dec 1. Cheapest: $0.99 (BoostRun). AWS is at $3.36, 1.5x the median.",
+    "RTX 6000 Ada: the median across 5 providers stayed at $1.09 per GPU-hour. Massed Compute went from $0.97 to $0.74 on Nov 26. Cheapest: $0.60 (BoostRun).",
     "Daily on-demand prices for 30+ GPUs across neoclouds and hyperscalers, updated every day:\nhttps://gpuprice.becloudready.com"
+  ],
+  "warnings": [
+    "CoreWeave moved 4 GPU prices by 47% or more (L40 $1.25 to $2.65, RTX PRO 6000 $2.50 to $4.90, B200 $8.60 to $14.38); check the provider's page before reading it as a market move",
+    "IMWT moved 1 GPU price by 77% or more (RTX PRO 6000 $1.25 to $2.21); check the provider's page before reading it as a market move"
   ]
 }
