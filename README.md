@@ -27,6 +27,7 @@ Prices come from machine-readable sources, not HTML scraping. Each source is an 
 | Akamai/Linode API | Linode |
 | Vultr API | Vultr |
 | [Lium public nodes feed](https://docs.lium.io/developers/public-nodes-feed) | Lium |
+| Runcrate price feed | Runcrate |
 
 All prices are on-demand USD per GPU-hour (spot, reserved and fractional-GPU offers are excluded). Rows outside per-model sanity bounds are quarantined, not published.
 

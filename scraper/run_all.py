@@ -20,7 +20,7 @@ from functools import partial
 from pathlib import Path
 
 from scraper.schema import Offer, collapse_regions, in_bounds
-from scraper.sources import gpuhunt, linode, lium, shadeform, vultr
+from scraper.sources import gpuhunt, linode, lium, runcrate, shadeform, vultr
 
 # name -> (fetch(raw) callable, minimum rows expected; fewer is treated as a failure)
 JOBS = {
@@ -32,6 +32,7 @@ JOBS = {
     "linode": (linode.fetch, 3),
     "vultr": (vultr.fetch, 3),
     "lium": (lium.fetch, 5),
+    "runcrate": (runcrate.fetch, 3),
 }
 # Small catalogs
 MIN_ROWS_OVERRIDE = {"gpuhunt-cloudrift": 3}
