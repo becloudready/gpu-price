@@ -122,3 +122,18 @@ def test_last_post_deep_links_to_lead_gpu_with_utm_and_fits_limit():
     assert "/gpu/" in last and "utm_source=x" in last and "utm_campaign=daily_thread" in last
     assert len(last) <= dp.POST_LIMIT and not any("http" in p for p in posts[:-1])
     assert dp.gpu_url("A100 80GB").startswith("https://gpuprice.becloudready.com/gpu/a100?")
+
+
+def test_variation_delay_and_contribution_ask():
+    import random
+    from datetime import date, timedelta
+    a = dp.analyse(daily_data(market({("B200", "a"): series((3, 9.0), base=8.0)})))
+    firsts = {dp.build_thread(a, random.Random(f"thread-{i}"))[0].split("\n")[0] for i in range(30)}
+    assert len(firsts) >= 4
+    for i in range(20):
+        posts = dp.build_thread(a, random.Random(i))
+        assert dp.check_thread(posts) is None and dp.REPO in posts[-1] and dp.SITE in posts[-1]
+    d0 = date(2026, 12, 1)
+    ds = [dp.post_delay_minutes((d0 + timedelta(days=i)).isoformat()) for i in range(120)]
+    assert all(0 <= x <= dp.DELAY_MAX for x in ds)
+    assert all(15 <= abs(b - a_) <= 20 for a_, b in zip(ds, ds[1:]))

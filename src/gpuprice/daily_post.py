@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import re
 import statistics
 import urllib.request
@@ -42,6 +43,7 @@ POST_LIMIT = 280
 H100_RANGE = (0.50, 20.0)
 HYPERSCALERS = {"aws", "azure", "gcp", "oracle"}
 SITE = "https://gpuprice.becloudready.com"
+REPO = "https://github.com/becloudready/gpu-price"
 DEFAULT_PUBLIC_BASE = "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts"
 
 # Display names. Keep in sync with PROVIDER_NAMES in nextjs-dashboard/src/lib/names.ts, except for the
@@ -203,13 +205,44 @@ def state(g: dict) -> str:
     return f"{'up' if c > 0 else 'down'} {abs(c):.1f}%"
 
 
-def headline(a: dict) -> str:
+def pick(rng: random.Random | None, options: list[str]) -> str:
+    """Choose one phrasing. With no rng (tests, ad hoc use) the first option is returned, so output is stable."""
+    return options[0] if rng is None else rng.choice(options)
+
+
+HEADLINES = ["GPU prices this week: {body}", "Weekly GPU price check: {body}", "This week in GPU pricing: {body}",
+             "GPU price watch, 7-day view: {body}", "Cloud GPU prices over the past week: {body}"]
+MOVES_LABELS = ["Key moves:", "Biggest moves:", "What changed:", "Who moved:"]
+NO_MOVES = ["No provider changed a flagship GPU price", "No flagship GPU list prices changed at any provider",
+            "Flagship GPU list prices held steady across providers"]
+MEDIAN_INTROS = ["{gpu}: the median across {n} providers", "{gpu} median across {n} providers",
+                 "Across {n} providers, the {gpu} median"]
+ALL_WEEK = [" all week.", " through the whole week.", " for the full seven days."]
+CHEAPEST = ["Cheapest:", "Lowest listed:", "Best price:", "Cheapest listed:"]
+HYPER = [" AWS is at {x}, {rel}.", " AWS lists it at {x}, {rel}.", " For comparison, AWS charges {x}, {rel}."]
+REPRICE = ["{name}'s listed on-demand prices changed on {n} GPUs{when}: {items}{more}.",
+           "{name} repriced {n} GPUs{when}: {items}{more}.",
+           "{name} changed list prices on {n} GPUs{when}: {items}{more}."]
+LAST_GPU = ["{gpu} prices across {p} providers, with history and a cost calculator:\n{url}",
+            "Compare all {p} {gpu} providers, with price history:\n{url}",
+            "Live {gpu} prices from {p} providers, refreshed daily:\n{url}"]
+LAST_HOME = ["Daily on-demand prices for 30+ GPUs across neoclouds and hyperscalers:\n{url}",
+             "Every GPU, every provider, refreshed daily:\n{url}",
+             "Track 30+ GPUs across neoclouds and hyperscalers:\n{url}"]
+
+
+CONTRIBUTE = ["Missing a provider or a wrong price? Open source, PRs welcome:\n{repo}",
+              "See bad data or a cloud we miss? Open an issue or PR:\n{repo}",
+              "Know a GPU cloud we do not track? Contributions welcome:\n{repo}"]
+
+
+def headline(a: dict, rng: random.Random | None = None) -> str:
     sts = [(x, state(a["gpus"][x])) for x in CHART_GPUS]
     if len({s for _, s in sts}) == 1:
         body = f"{' and '.join(x for x, _ in sts)} {sts[0][1]}"
     else:
         body = ", ".join(f"{x} {s}" for x, s in sts)
-    return f"GPU prices this week: {body}"
+    return pick(rng, HEADLINES).format(body=body)
 
 
 def key_moves(a: dict, n: int = 3) -> list[str]:
@@ -230,27 +263,28 @@ def key_moves(a: dict, n: int = 3) -> list[str]:
     return [t for _, t in sorted(lines, reverse=True)[:n]]
 
 
-def post1(a: dict) -> str:
+def post1(a: dict, rng: random.Random | None = None) -> str:
     moves = key_moves(a)
+    head, label, none = headline(a, rng), pick(rng, MOVES_LABELS), pick(rng, NO_MOVES)
 
     def render(m: list[str]) -> str:
-        body = "\n".join(m) if m else "No provider changed a flagship GPU price"
-        return f"{headline(a)}\n\nKey moves:\n{body}"
+        body = "\n".join(m) if m else none
+        return f"{head}\n\n{label}\n{body}"
 
     while len(render(moves)) > POST_LIMIT and moves:
         moves.pop()
     return render(moves)
 
 
-def hyper_clause(g: dict) -> str:
+def hyper_clause(g: dict, rng: random.Random | None = None) -> str:
     if not g["aws"]:
         return ""
     r = g["aws"] / g["median"]
     rel = "about twice the median" if 1.85 <= r <= 2.15 else f"{r:.1f}x the median"
-    return f" AWS is at {money(g['aws'])}, {rel}."
+    return pick(rng, HYPER).format(x=money(g["aws"]), rel=rel)
 
 
-def gpu_post(g: dict, skip: set | frozenset = frozenset()) -> str:
+def gpu_post(g: dict, skip: set | frozenset = frozenset(), rng: random.Random | None = None) -> str:
     n = g["common"] if g["common"] >= MIN_COMMON else g["providers"]
     ev = named_events(g, skip)[:2]
     s, e_ = g["start_median"], g["end_median"]
@@ -258,12 +292,14 @@ def gpu_post(g: dict, skip: set | frozenset = frozenset()) -> str:
     if flat:
         unchanged = s is None or money(s) == money(e_)
         verb = "stayed at" if unchanged else "was little changed at"
-        text = f"{g['gpu']}: the median across {n} providers {verb} {money(g['median'])} per GPU-hour"
+        intro = pick(rng, MEDIAN_INTROS).format(gpu=g["gpu"], n=n)
+        text = f"{intro} {verb} {money(g['median'])} per GPU-hour"
         text += (". " + "; ".join(f"{x['name']} went from {money(x['from'])} to {money(x['to'])} on {day_label(x['date'])}"
-                                  for x in ev) + ".") if ev else " all week."
+                                  for x in ev) + ".") if ev else pick(rng, ALL_WEEK)
     else:
         verb = "rose" if g["change_pct"] > 0 else "fell"
-        text = f"{g['gpu']}: the median across {n} providers {verb} from {money(s)} to {money(e_)}"
+        intro = pick(rng, MEDIAN_INTROS).format(gpu=g["gpu"], n=n)
+        text = f"{intro} {verb} from {money(s)} to {money(e_)}"
         if len(ev) == 1:
             x = ev[0]
             text += f" on {day_label(x['date'])}, when {x['name']}'s {g['gpu']} went from {money(x['from'])} to {money(x['to'])}."
@@ -273,22 +309,24 @@ def gpu_post(g: dict, skip: set | frozenset = frozenset()) -> str:
                 for x in ev) + "."
         else:
             text += " this week."
-    text += f" Cheapest: {money(g['cheapest'])} ({provider_name(g['cheapest_provider'])})." + hyper_clause(g)
+    hc = hyper_clause(g, rng)
+    text += f" {pick(rng, CHEAPEST)} {money(g['cheapest'])} ({provider_name(g['cheapest_provider'])})." + hc
     if len(text) > POST_LIMIT:  # drop the hyperscaler clause, then the second move
-        text = text.replace(hyper_clause(g), "") if hyper_clause(g) else text
+        text = text.replace(hc, "") if hc else text
     return text
 
 
-def repricing_post(provider: str, events: list[dict]) -> str:
+def repricing_post(provider: str, events: list[dict], rng: random.Random | None = None) -> str:
     events = sorted(events, key=lambda e: -abs(e["pct"]))
     dates = {e["date"] for e in events}
     when = f" on {day_label(events[0]['date'])}" if len(dates) == 1 else " this week"
     name = events[0]["name"]
+    tmpl = pick(rng, REPRICE)
 
     def render(k: int) -> str:
         items = ", ".join(f"{e['gpu']} {money(e['from'])} to {money(e['to'])}" for e in events[:k])
         more = f" (+{len(events) - k} more)" if len(events) > k else ""
-        return f"{name}'s listed on-demand prices changed on {len(events)} GPUs{when}: {items}{more}."
+        return tmpl.format(name=name, n=len(events), when=when, items=items, more=more)
 
     k = len(events)
     while len(render(k)) > POST_LIMIT and k > 1:
@@ -314,26 +352,50 @@ def gpu_url(gpu: str) -> str:
     return f"{SITE}/gpu/{slug}?utm_source=x&utm_medium=social&utm_campaign=daily_thread"
 
 
-def last_post(gpu: dict | None = None) -> str:
+def last_post(gpu: dict | None = None, rng: random.Random | None = None) -> str:
     """Closing post with the only URL in the thread: the lead GPU's page, else the home page."""
     if gpu:
-        return (f"Full {gpu['gpu']} price table across {gpu['providers']} providers, with history and a cost calculator, "
-                f"updated daily:\n{gpu_url(gpu['gpu'])}")
-    return ("Daily on-demand prices for 30+ GPUs across neoclouds and hyperscalers, updated every day:\n"
-            f"{SITE}")
+        main = pick(rng, LAST_GPU).format(gpu=gpu["gpu"], p=gpu["providers"], url=gpu_url(gpu["gpu"]))
+    else:
+        main = pick(rng, LAST_HOME).format(url=SITE)
+    return f"{main}\n\n{pick(rng, CONTRIBUTE).format(repo=REPO)}"
 
 
-def build_thread(a: dict) -> list[str]:
+def build_thread(a: dict, rng: random.Random | None = None) -> list[str]:
     order = sorted(CHART_GPUS, key=lambda x: -action(a["gpus"][x]))  # biggest mover first
     broad = broad_providers(a)
     top = max(broad, key=lambda p: len(broad[p])) if broad else None
-    repricing = [repricing_post(top, broad[top])] if top else []
+    repricing = [repricing_post(top, broad[top], rng)] if top else []
     skip = {top} if top else set()
     room = MAX_POSTS - (1 + len(order) + len(repricing) + 1)
     minimum = max(0, 5 - (1 + len(order) + len(repricing) + 1))
     extras = pick_extras(a, skip, room, minimum)
-    return ([post1(a)] + [gpu_post(a["gpus"][x]) for x in order] + repricing
-            + [gpu_post(a["gpus"][x], skip) for x in extras] + [last_post(a["gpus"][order[0]] if order else None)])
+    return ([post1(a, rng)] + [gpu_post(a["gpus"][x], rng=rng) for x in order] + repricing
+            + [gpu_post(a["gpus"][x], skip, rng) for x in extras]
+            + [last_post(a["gpus"][order[0]] if order else None, rng)])
+
+
+# ---------------------------------------------------------------- schedule
+
+DELAY_EPOCH = date(2026, 1, 1)
+DELAY_MAX = 45  # minutes after the routine's base time
+STEP_MIN, STEP_MAX = 15, 20
+
+
+def post_delay_minutes(day: str) -> int:
+    """Minutes the poster waits after its base time. Each day differs from the previous day by 15 to 20 minutes,
+    so the thread never lands at the same clock time two days running. Deterministic per date (a walk from a
+    fixed epoch that bounces off 0 and DELAY_MAX), so reruns of the same day agree."""
+    target = date.fromisoformat(day)
+    pos, d = DELAY_MAX // 2, DELAY_EPOCH
+    while d < target:
+        d += timedelta(days=1)
+        r = random.Random(f"delay-{d.isoformat()}")
+        step = r.randint(STEP_MIN, STEP_MAX) * r.choice((-1, 1))
+        if not 0 <= pos + step <= DELAY_MAX:
+            step = -step
+        pos += step
+    return pos
 
 
 def check_thread(posts: list[str]) -> str | None:
@@ -434,7 +496,7 @@ def build(data: dict, today: str, public_base: str, out_dir: Path, end: str | No
     reason = sanity(a, today)
     thread = None
     if reason is None:
-        thread = build_thread(a)
+        thread = build_thread(a, random.Random(f"thread-{today}"))
         reason = check_thread(thread)
         if reason:
             thread = None
@@ -442,7 +504,8 @@ def build(data: dict, today: str, public_base: str, out_dir: Path, end: str | No
              "median": round(g["median"], 2), "median_change_pct": g["change_pct"], "providers": g["providers"]}
             for name, g in a["gpus"].items() if name in FLAGSHIP or name in CHART_GPUS]
     res = {"date": today, "data_date": a["end"], "window_start": a["start"], "ok": reason is None, "reason": reason,
-           "gpus": gpus, "image_url": None, "image_alt": None, "thread": thread, "warnings": warnings(a) if thread else []}
+           "gpus": gpus, "image_url": None, "image_alt": None, "thread": thread, "warnings": warnings(a) if thread else [],
+           "post_delay_minutes": post_delay_minutes(today)}
     out_dir.mkdir(parents=True, exist_ok=True)
     if thread:
         draw_chart(a, out_dir / f"{today}.png")
