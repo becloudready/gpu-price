@@ -95,62 +95,118 @@ def test_run_job_failure_keeps_previous(tmp_path, monkeypatch):
     assert res["stale"] and res["last_success"] == "T" and res["rows"] == [{"x": 1}] and "down" in res["error"]
 
 
-# ---- weekly post ----
+# ---- daily post ----
 import re
 from pathlib import Path
 
-from scraper import weekly_post as wp
+from scraper import daily_post as dp
+
+DAYS = ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01"]
 
 
-def wrow(provider, gpu, price, **kw):
-    r = dict(provider=provider, gpu_model=gpu, price_per_gpu_hour_usd=price, pricing="on_demand", availability=None)
-    r.update(kw)
-    return r
+def series(*points, base=None):
+    """Eight daily prices: constant `base`, then {day_index: price} overrides that persist."""
+    out, cur = [], base
+    ov = dict(points)
+    for i in range(8):
+        cur = ov.get(i, cur)
+        out.append(cur)
+    return out
 
 
-def full_snapshot(h100_prices):
-    rows = [wrow(p, "H100", v) for p, v in h100_prices.items()]
-    for gpu, price in (("H200", 4.0), ("B200", 7.0), ("A100 80GB", 1.5)):
-        rows += [wrow(p, gpu, price) for p in "abc"]
-    return rows
+def daily_data(spec, notes=None):
+    """spec: {(gpu, provider): [8 prices]} -> trends-shaped dict."""
+    rows = [{"dt": d, "p": p, "g": g, "t": "on_demand", "min": v[i], "med": v[i], "n": 1}
+            for (g, p), v in spec.items() for i, d in enumerate(DAYS)]
+    return {"rows": rows, "notes": notes or [], "days": DAYS}
 
 
-def test_weekly_excludes_out_of_stock_and_non_on_demand():
-    rows = [wrow("a", "H100", 2.0, availability="out_of_stock"), wrow("a", "H100", 2.5),
-            wrow("b", "H100", 1.0, pricing="spot"), wrow("c", "H100", 0), wrow("d", "H100", 3.0, availability="in_stock")]
-    h100 = wp.analyse(rows, None)[0]
-    assert (h100["cheapest"], h100["provider"], h100["providers"]) == (2.5, "A", 2)  # unknown id: capitalised, like the dashboard
+def market(extra=None, h100=None):
+    spec = {}
+    for g, base in (("H100", 3.0), ("H200", 4.0), ("B200", 8.0), ("B300", 9.0), ("A100 80GB", 1.5)):
+        for k, p in enumerate(["a", "b", "c", "d", "e", "aws"]):
+            spec[(g, p)] = series(base=base + k * 0.1 * (5 if p == "aws" else 1))
+    spec.update(extra or {})
+    return spec
 
 
-def test_weekly_change_is_like_for_like():
-    prev = [wrow(p, "H100", 2.0) for p in "abc"]
-    cur = [wrow(p, "H100", 3.0) for p in "abc"] + [wrow("new", "H100", 0.5)]  # new provider must not move the change
-    h100 = wp.analyse(cur, prev)[0]
-    assert h100["median_change_pct"] == 50.0 and h100["common_providers"] == 3
-    assert wp.analyse(cur[:2], prev)[0]["median_change_pct"] is None  # fewer than 3 providers in common
+def test_daily_median_change_and_move_date_like_for_like():
+    data = daily_data(market({("B200", "a"): series((3, 9.0), base=8.0)}))
+    # a provider that only appears on the last day must not move the like-for-like change
+    data["rows"].append({"dt": "2026-12-01", "p": "new", "g": "B200", "t": "on_demand", "min": 1.0, "med": 1.0, "n": 1})
+    b200 = dp.analyse(data)["gpus"]["B200"]
+    assert b200["providers"] == 7 and b200["common"] == 6
+    ev = b200["events"]
+    assert len(ev) == 1 and ev[0]["provider"] == "a" and ev[0]["date"] == "2026-11-27"
+    assert (ev[0]["from"], ev[0]["to"]) == (8.0, 9.0)
+    assert b200["change_pct"] is not None and b200["change_pct"] > 0
 
 
-def test_weekly_sanity_failure_writes_ok_false(tmp_path):
-    res = wp.build([wrow("a", "H100", 2.0)], None, "2026-11-30", "https://x", tmp_path)
+def test_daily_flat_wording_and_event_sentence():
+    data = daily_data(market({("B200", "a"): series((3, 9.0), base=8.0)}))
+    a = dp.analyse(data)
+    assert "stayed at" in dp.gpu_post(a["gpus"]["H100"])
+    b200 = dp.gpu_post(a["gpus"]["B200"])
+    assert re.search(r"B200: the median across 6 providers (rose|stayed|was little)", b200)
+    assert "Nov 27" in b200 and "$8.00 to $9.00" in b200 and "Cheapest:" in b200 and "AWS is at" in b200
+
+
+def test_daily_dynamic_pricing_provider_is_not_named():
+    notes = [{"provider": "a", "dt": "2026-11-10", "note": "Verda uses dynamic pricing, treat as a source break"}]
+    data = daily_data(market({("H100", "a"): series((2, 4.0), (5, 3.0), base=3.0)}), notes)
+    h100 = dp.analyse(data)["gpus"]["H100"]
+    assert h100["events"] == [] or all(e["dynamic"] for e in h100["events"])
+    assert dp.named_events(h100) == []
+
+
+def test_daily_provider_with_source_break_in_window_is_excluded():
+    notes = [{"provider": "a", "dt": "2026-11-27", "note": "Source switched"}]
+    data = daily_data(market({("H100", "a"): series((4, 9.0), base=3.0)}), notes)
+    a = dp.analyse(data)
+    assert a["broken"] == ["a"] and a["gpus"]["H100"]["common"] == 5 and a["gpus"]["H100"]["events"] == []
+
+
+def test_daily_broad_repricer_gets_one_post_and_thread_shape():
+    spec = market({("H100", "a"): series((6, 4.5), base=3.0), ("H200", "a"): series((6, 6.0), base=4.0),
+                   ("B200", "a"): series((6, 12.0), base=8.0), ("A100 80GB", "a"): series((6, 2.5), base=1.5)})
+    a = dp.analyse(daily_data(spec))
+    assert list(dp.broad_providers(a)) == ["a"]
+    posts = dp.build_thread(a)
+    assert 5 <= len(posts) <= 7 and sum("listed on-demand prices changed on 4 GPUs" in p for p in posts) == 1
+    assert dp.check_thread(posts) is None
+    assert all(len(p) <= 280 for p in posts)
+    assert all("http" not in p and "becloudready" not in p for p in posts[:-1]) and "https://gpuprice.becloudready.com" in posts[-1]
+    assert posts[0].startswith("GPU prices this week:") and "Key moves:" in posts[0]
+
+
+def test_daily_quiet_week_still_has_five_posts_and_flat_headline():
+    a = dp.analyse(daily_data(market()))
+    posts = dp.build_thread(a)
+    assert len(posts) == 5 and dp.check_thread(posts) is None
+    assert dp.headline(a) == "GPU prices this week: H100 and B200 flat"
+    assert "No provider changed a flagship GPU price" in posts[0]
+
+
+def test_daily_sanity_failures(tmp_path):
+    a = dp.analyse(daily_data(market()))
+    assert dp.sanity(a, "2026-12-01") is None
+    assert "stale" in dp.sanity(a, "2026-12-05")
+    spec = {k: v for k, v in market().items() if k[0] != "H100"}
+    assert dp.sanity(dp.analyse(daily_data(spec)), "2026-12-01")
+    res = dp.build(daily_data(spec), "2026-12-01", "https://x", tmp_path)
     assert res["ok"] is False and res["thread"] is None and res["image_url"] is None
-    assert not list(tmp_path.glob("*.png"))
-    assert json.loads((tmp_path / "latest.json").read_text())["ok"] is False
-    assert wp.sanity(wp.analyse(full_snapshot({"a": 25.0, "b": 25.0, "c": 25.0}), None))  # H100 out of range
+    assert json.loads((tmp_path / "latest.json").read_text())["ok"] is False and not list(tmp_path.glob("*.png"))
 
 
-def test_weekly_post1_fits_and_has_no_url():
-    prev = full_snapshot({p: 3.0 for p in "abc"})
-    cur = full_snapshot({"a": 3.3, "b": 3.3, "c": 3.3})
-    gpus = wp.analyse(cur, prev)
-    for g in gpus:
-        g["provider"] = "A Very Long Provider Name Inc"  # force trimming
-    post1, post2 = wp.build_thread(gpus)
-    assert len(post1) <= 280
-    assert not re.search(r"https?://|\b[a-z0-9-]+\.(com|org|io|ai|net|dev)\b", post1, re.I)
-    assert post1.startswith("GPU prices this week") and "gpuprice.becloudready.com" in post2
+def test_daily_big_moves_are_warned():
+    spec = market({("B200", "a"): series((6, 16.0), base=8.0)})
+    w = dp.warnings(dp.analyse(daily_data(spec)))
+    assert len(w) == 1 and "B200" in w[0] and "check the provider's page" in w[0]
 
 
-def test_weekly_provider_names_match_dashboard():
+def test_daily_provider_names_match_dashboard_except_short_forms():
     ts = (Path(__file__).parent.parent / "nextjs-dashboard/src/lib/pricing.ts").read_text()
     block = re.search(r"PROVIDER_NAMES: Record<string, string> = \{(.*?)\};", ts, re.S).group(1)
-    assert dict(re.findall(r'(\w+): "([^"]+)"', block)) == wp.PROVIDER_NAMES
+    dash = dict(re.findall(r'(\w+): "([^"]+)"', block))
+    assert dp.PROVIDER_NAMES == dash
+    assert {k: v for k, v in dp.NAMES.items() if k in dash and k not in dp.SHORT} == {k: v for k, v in dash.items() if k not in dp.SHORT}
