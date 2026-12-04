@@ -51,3 +51,15 @@ def test_template_round_trip(tmp_path):
     path = tmp_path / "s.xlsx"
     hw.write_template(path, VENDOR, [ROW])
     assert hw.build(*hw.read_xlsx(path), today=TODAY)["publishable"]
+
+
+def test_public_view_drops_private_fields():
+    row = {**ROW, "notes": "secret note", "margin": "20%"}
+    out = hw.public_view(hw.build({**VENDOR, "contact_email": "a@example.com"}, [row], TODAY))
+    assert "contact_email" not in out["vendor"]
+    assert not {"notes", "extra"} & set(out["offers"][0])
+
+
+def test_public_view_refuses_unpublishable():
+    with pytest.raises(ValueError, match="draft"):
+        hw.public_view(hw.build({**VENDOR, "status": "draft"}, [ROW], TODAY))

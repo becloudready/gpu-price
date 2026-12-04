@@ -14,13 +14,12 @@ const NAV = [
   { label: "TCO calculator", href: "/calculator" },
   { label: "Providers", href: "/provider" },
   { label: "GPUs", href: "/gpu" },
-  // local preview only, see docs/HARDWARE.md
-  ...(process.env.NEXT_PUBLIC_HARDWARE_PREVIEW ? [{ label: "GPU Servers", href: "/gpu-servers" }] : []),
 ];
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
 
-export default function SiteHeader() {
+export default function SiteHeader({ showGpuServers = false }: { showGpuServers?: boolean }) {
+  const nav = showGpuServers ? [...NAV, { label: "GPU Servers", href: "/gpu-servers" }] : NAV;
   const path = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
   const { dark, toggle } = useTheme();
@@ -48,7 +47,7 @@ export default function SiteHeader() {
           </div>
 
           <div className="hidden items-center gap-1 lg:flex">
-            {NAV.map((n) => {
+            {nav.map((n) => {
               const active = isActive(path, n.href);
               return (
                 <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
@@ -89,7 +88,7 @@ export default function SiteHeader() {
       {open && (
         <div className="border-t border-slate-100 bg-white shadow-lg lg:hidden dark:border-zinc-800 dark:bg-zinc-950">
           <div className="space-y-1 px-4 py-4">
-            {NAV.map((n) => (
+            {nav.map((n) => (
               <Link key={n.href} href={n.href} onClick={() => setOpen(false)}
                 className="block rounded-xl px-3 py-2.5 font-medium text-slate-700 transition-colors hover:bg-azure/5 hover:text-azure-600 dark:text-zinc-300">
                 {n.label}

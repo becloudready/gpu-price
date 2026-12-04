@@ -26,14 +26,18 @@ window (`valid_until` defaults to `valid_from` + 30 days).
 
 Keep each original file next to its records so it can be re-parsed after a schema change.
 
-## Local preview of `/gpu-servers`
-Put these in `dashboard/.env.local` (gitignored) and restart `npm run dev`:
+## Publishing
 ```
-HARDWARE_PREVIEW_FILE=/absolute/path/to/records.json
-NEXT_PUBLIC_HARDWARE_PREVIEW=1
+AWS_PROFILE=<writer> python -m gpuprice.hardware publish their.xlsx --bucket <lake bucket>
 ```
-Without them the page is a 404 and has no nav link. The preview shows unpublishable records with a warning banner.
+Refuses anything not publishable. Writes `published/hardware/listings.json` with allow-listed fields only (no contact
+email, notes or extra columns), replacing the previous file, so one vendor at a time. The site picks it up within
+about 15 minutes. `/gpu-servers`, its nav link and sitemap entry appear only while that file is valid. To withdraw,
+delete the object (the site may serve a cached copy for a few minutes).
+
+## Local preview
+Put `HARDWARE_PREVIEW_FILE=/absolute/path/to/records.json` in `dashboard/.env.local` (gitignored) and restart
+`npm run dev`. The preview shows unpublishable records with a warning banner. Remove it before `npm run deploy`.
 
 ## Not built yet
-S3 upload and reading from S3, showing only publishable records, several vendors on one page, supersede/withdraw
-handling, a "request quote" action, and per-model pages. The page is `noindex` and not in the sitemap until then.
+Several vendors on one page, supersede history and per-model pages. "Request quote" opens our Calendly.

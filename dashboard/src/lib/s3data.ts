@@ -22,6 +22,7 @@ function env(name: string): string | undefined {
 export function lakeKey(path: string): string | null {
   if (/^latest\/(all|alt_pricing|meta)\.json$/.test(path)) return path;
   if (path === "trends/daily.json") return "published/trends/daily.json";
+  if (path === "hardware/listings.json") return "published/hardware/listings.json";
   const m = path.match(/^history\/(\d{4}-\d{2}-\d{2})\/all\.json$/);
   return m ? `published/history/${m[1]}/all.json` : null;
 }
@@ -76,9 +77,9 @@ async function fetchS3(key: string): Promise<string | null> {
   const url = `https://${bucket}.s3.${region}.amazonaws.com/${key.split("/").map(encodeURIComponent).join("/")}`;
   const res = await aws.fetch(url, { signal: AbortSignal.timeout(8000) });
   if (res.status === 404) return null;
-  // Without s3:ListBucket S3 answers 403 for a missing key. Only history days can legitimately be missing
-  // (the chart probes 60 days), so only they are treated as "not found"; for everything else 403 is a real misconfiguration.
-  if (res.status === 403 && key.startsWith("published/history/")) return null;
+  // Without s3:ListBucket S3 answers 403 for a missing key. Only history days (the chart probes 60) and hardware
+  // listings (none published yet) can legitimately be missing; for everything else 403 is a real misconfiguration.
+  if (res.status === 403 && (key.startsWith("published/history/") || key.startsWith("published/hardware/"))) return null;
   if (!res.ok) {
     // S3 error XML carries a code like AccessDenied, SignatureDoesNotMatch or InvalidAccessKeyId. It holds no secrets.
     const code = (await res.text().catch(() => "")).match(/<Code>([^<]+)<\/Code>/)?.[1] ?? "unknown";

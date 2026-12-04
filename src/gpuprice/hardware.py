@@ -6,6 +6,7 @@ keep them out of git. See docs/HARDWARE.md.
 
     python -m gpuprice.hardware template blank.xlsx
     python -m gpuprice.hardware validate submission.xlsx [--out records.json]
+    python -m gpuprice.hardware publish submission.xlsx --bucket NAME
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from pathlib import Path
 SCHEMA_VERSION = 1
 
 VENDOR_FIELDS = {  # field -> hint shown in the template
-    "vendor_name": "Legal company name",
+    "vendor_name": "Legal company name (blank = listed without a name)",
     "website": "https://...",
     "contact_email": "Private, never published",
     "status": "draft or final",
@@ -39,6 +40,10 @@ CHOICES = {
 }
 NUMBERS = ("gpus_per_unit", "price_low", "price_high", "lead_time_min_weeks", "lead_time_max_weeks")
 DEFAULT_VALID_DAYS = 30
+PUBLISHED_KEY = "published/hardware/listings.json"  # the only hardware object the website can read
+# Allow-lists: contact email, vendor-added columns and anything added later stay private by default.
+PUBLIC_VENDOR_FIELDS = ("vendor_name", "website", "valid_from", "valid_until")
+PUBLIC_OFFER_FIELDS = tuple(OFFER_FIELDS[:-1])  # everything except free-text notes
 
 
 def _clean(v):
@@ -96,7 +101,7 @@ def parse_offer(row: dict, line: int) -> tuple[dict, list[str]]:
 
 def parse_vendor(raw: dict) -> tuple[dict, list[str]]:
     v = {k: _clean(raw.get(k)) for k in VENDOR_FIELDS}
-    errors = [f"Vendor: {k} is required" for k in ("vendor_name", "status", "valid_from") if v[k] is None]
+    errors = [f"Vendor: {k} is required" for k in ("status", "valid_from") if v[k] is None]
     v["status"] = str(v["status"] or "draft").lower()
     if v["status"] not in ("draft", "final"):
         errors.append("Vendor: status must be draft or final")
@@ -141,6 +146,15 @@ def build(vendor: dict, offers: list[dict], today: date) -> dict:
             blockers.append(f"not valid until {start.isoformat()}")
     return {"schema_version": SCHEMA_VERSION, "vendor": v, "offers": records, "errors": errors,
             "publishable": not blockers, "blockers": blockers}
+
+
+def public_view(res: dict) -> dict:
+    """What goes on the website. Raises if the submission may not be published."""
+    if not res["publishable"]:
+        raise ValueError("not publishable: " + "; ".join(res["blockers"]))
+    return {"schema_version": res["schema_version"], "publishable": True, "blockers": [],
+            "vendor": {k: res["vendor"][k] for k in PUBLIC_VENDOR_FIELDS},
+            "offers": [{k: o[k] for k in PUBLIC_OFFER_FIELDS} for o in res["offers"]]}
 
 
 def read_xlsx(path: Path) -> tuple[dict, list[dict]]:
@@ -191,6 +205,9 @@ def main(argv: list[str] | None = None) -> int:
     val = sub.add_parser("validate")
     val.add_argument("path", type=Path)
     val.add_argument("--out", type=Path)
+    pub = sub.add_parser("publish", help="put one publishable submission on the website (replaces the previous one)")
+    pub.add_argument("path", type=Path)
+    pub.add_argument("--bucket", required=True)
     args = ap.parse_args(argv)
     if args.cmd == "template":
         write_template(args.path)
@@ -200,6 +217,18 @@ def main(argv: list[str] | None = None) -> int:
     res["source_file_sha256"] = hashlib.sha256(args.path.read_bytes()).hexdigest()
     for e in res["errors"]:
         print(f"ERROR {e}")
+    if args.cmd == "publish":
+        try:
+            body = json.dumps(public_view(res), indent=2)
+        except ValueError as exc:
+            print(f"REFUSED {exc}")
+            return 1
+        import boto3
+
+        boto3.client("s3").put_object(Bucket=args.bucket, Key=PUBLISHED_KEY, Body=body.encode(),
+                                      ContentType="application/json")
+        print(f"published {len(res['offers'])} offers to s3://{args.bucket}/{PUBLISHED_KEY}")
+        return 0
     print(f"{len(res['offers'])} offers, {len(res['errors'])} errors, publishable: {res['publishable']}"
           + (f" ({'; '.join(res['blockers'])})" if res["blockers"] else ""))
     if args.out:
