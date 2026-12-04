@@ -30,7 +30,7 @@ export default function SiteFooter() {
         {/* Main footer */}
         <div className="grid grid-cols-1 gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
           <div>
-            <a href={bcr("", "footer_brand")} target="_blank" rel="noopener" className="mb-4 inline-flex items-center gap-2.5">
+            <a href={bcr()} target="_blank" rel="noopener" className="mb-4 inline-flex items-center gap-2.5">
               <Image src="/bcr-logo.svg" alt="beCloudReady" width={140} height={40} className="h-9 w-auto" />
               <span className="text-lg font-semibold text-white">beCloudReady</span>
             </a>
@@ -52,10 +52,10 @@ export default function SiteFooter() {
           <nav aria-label="beCloudReady">
             <h3 className={col}>beCloudReady</h3>
             <ul className="space-y-2.5">
-              <li><a className={link} href={bcr("", "footer_home")} target="_blank" rel="noopener">becloudready.com</a></li>
-              <li><a className={link} href={bcr("/blog", "footer_blog")} target="_blank" rel="noopener">Blog</a></li>
-              <li><a className={link} href={bcr("/labs", "footer_labs")} target="_blank" rel="noopener">DevRel Labs</a></li>
-              <li><a className={link} href={bcr("/contact", "footer_contact")} target="_blank" rel="noopener">Contact</a></li>
+              <li><a className={link} href={bcr()} target="_blank" rel="noopener">becloudready.com</a></li>
+              <li><a className={link} href={bcr("/blog")} target="_blank" rel="noopener">Blog</a></li>
+              <li><a className={link} href={bcr("/labs")} target="_blank" rel="noopener">DevRel Labs</a></li>
+              <li><a className={link} href={bcr("/contact")} target="_blank" rel="noopener">Contact</a></li>
             </ul>
           </nav>
           <div>
@@ -65,9 +65,9 @@ export default function SiteFooter() {
               <li><a className={link} href={LINKS.calendly} target="_blank" rel="noopener noreferrer">Book a strategy call</a></li>
               <li><a className={link} href={LINKS.linkedin} target="_blank" rel="noopener noreferrer me">Chandan Kumar on LinkedIn</a></li>
               <li>
-                <a className={link} href={bcr("/privacy", "footer_legal")} target="_blank" rel="noopener">Privacy</a>
+                <a className={link} href={bcr("/privacy")} target="_blank" rel="noopener">Privacy</a>
                 <span className="mx-2 text-slate-600">·</span>
-                <a className={link} href={bcr("/terms", "footer_legal")} target="_blank" rel="noopener">Terms</a>
+                <a className={link} href={bcr("/terms")} target="_blank" rel="noopener">Terms</a>
               </li>
             </ul>
           </div>

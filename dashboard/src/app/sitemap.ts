@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import {
   comparePairs, indexableFamilies, indexableProviders, loadDataset, pairSlug, siteUrl, slugify,
 } from "@/lib/pricing";
+import { loadHardware } from "@/lib/hardware";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/calculator`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${siteUrl}/trends`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
   ];
+  // Listed only when the page exists and may be indexed; otherwise it is a 404 or noindex.
+  if ((await loadHardware().catch(() => null))?.publishable)
+    entries.push({ url: `${siteUrl}/gpu-servers`, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
   try {
     if (!data) throw new Error("no data");
     const { offers } = data;

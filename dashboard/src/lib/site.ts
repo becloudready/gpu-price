@@ -1,13 +1,17 @@
 // Outbound links and shared copy. Everything here is public and safe to ship to the browser.
+
+/** GA4 measurement ID, shared with becloudready.com. Empty means no analytics tag is loaded. */
+export const GA_MEASUREMENT_ID: string = "G-CGFHHWTEDD";
+
 export const LINKS = {
   bcr: "https://becloudready.com",
   calendly: "https://calendly.com/kchandank/30-mins-meeting",
   linkedin: "https://www.linkedin.com/in/kchandank/",
 };
 
-/** becloudready.com link with referral tags so its analytics can attribute traffic from this site. */
-export const bcr = (path = "", campaign = "footer") =>
-  `${LINKS.bcr}${path}?utm_source=gpuprice&utm_medium=referral&utm_campaign=${campaign}`;
+/** becloudready.com link. No UTM tags: both sites share one GA4 property, and tagging internal links would
+ *  overwrite where the visitor really came from. */
+export const bcr = (path = "") => `${LINKS.bcr}${path}`;
 
 export const DISCLAIMER =
   "Prices are list prices collected automatically from provider APIs and public pricing pages, normalized to USD per GPU-hour. " +
