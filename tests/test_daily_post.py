@@ -1,3 +1,4 @@
+import random
 import json
 import re
 from pathlib import Path
@@ -137,3 +138,10 @@ def test_variation_delay_and_contribution_ask():
     ds = [dp.post_delay_minutes((d0 + timedelta(days=i)).isoformat()) for i in range(120)]
     assert all(0 <= x <= dp.DELAY_MAX for x in ds)
     assert all(15 <= abs(b - a_) <= 20 for a_, b in zip(ds, ds[1:]))
+
+
+def test_daily_first_post_carries_the_post_date():
+    a = dp.analyse(daily_data(market()))
+    posts = dp.build_thread(a, random.Random("thread-2026-12-03"), "2026-12-03")
+    assert posts[0].split("\n")[0].endswith("(Dec 3)") and dp.check_thread(posts) is None
+    assert "(Dec 3)" not in dp.build_thread(a)[0]  # no day given, no date

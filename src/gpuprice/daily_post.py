@@ -263,9 +263,12 @@ def key_moves(a: dict, n: int = 3) -> list[str]:
     return [t for _, t in sorted(lines, reverse=True)[:n]]
 
 
-def post1(a: dict, rng: random.Random | None = None) -> str:
+def post1(a: dict, rng: random.Random | None = None, day: str | None = None) -> str:
+    """First post. `day` is the date the thread is posted; when given it ends the headline, e.g. "(Dec 3)"."""
     moves = key_moves(a)
     head, label, none = headline(a, rng), pick(rng, MOVES_LABELS), pick(rng, NO_MOVES)
+    if day:
+        head = f"{head} ({day_label(day)})"
 
     def render(m: list[str]) -> str:
         body = "\n".join(m) if m else none
@@ -361,7 +364,7 @@ def last_post(gpu: dict | None = None, rng: random.Random | None = None) -> str:
     return f"{main}\n\n{pick(rng, CONTRIBUTE).format(repo=REPO)}"
 
 
-def build_thread(a: dict, rng: random.Random | None = None) -> list[str]:
+def build_thread(a: dict, rng: random.Random | None = None, day: str | None = None) -> list[str]:
     order = sorted(CHART_GPUS, key=lambda x: -action(a["gpus"][x]))  # biggest mover first
     broad = broad_providers(a)
     top = max(broad, key=lambda p: len(broad[p])) if broad else None
@@ -370,7 +373,7 @@ def build_thread(a: dict, rng: random.Random | None = None) -> list[str]:
     room = MAX_POSTS - (1 + len(order) + len(repricing) + 1)
     minimum = max(0, 5 - (1 + len(order) + len(repricing) + 1))
     extras = pick_extras(a, skip, room, minimum)
-    return ([post1(a, rng)] + [gpu_post(a["gpus"][x], rng=rng) for x in order] + repricing
+    return ([post1(a, rng, day)] + [gpu_post(a["gpus"][x], rng=rng) for x in order] + repricing
             + [gpu_post(a["gpus"][x], skip, rng) for x in extras]
             + [last_post(a["gpus"][order[0]] if order else None, rng)])
 
@@ -496,7 +499,7 @@ def build(data: dict, today: str, public_base: str, out_dir: Path, end: str | No
     reason = sanity(a, today)
     thread = None
     if reason is None:
-        thread = build_thread(a, random.Random(f"thread-{today}"))
+        thread = build_thread(a, random.Random(f"thread-{today}"), today)
         reason = check_thread(thread)
         if reason:
             thread = None
