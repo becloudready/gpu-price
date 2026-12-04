@@ -14,6 +14,8 @@ const NAV = [
   { label: "TCO calculator", href: "/calculator" },
   { label: "Providers", href: "/provider" },
   { label: "GPUs", href: "/gpu" },
+  // local preview only, see docs/HARDWARE.md
+  ...(process.env.NEXT_PUBLIC_HARDWARE_PREVIEW ? [{ label: "GPU Servers", href: "/gpu-servers" }] : []),
 ];
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
