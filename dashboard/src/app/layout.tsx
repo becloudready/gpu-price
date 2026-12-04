@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import Analytics from "@/components/Analytics";
+import { loadHardware } from "@/lib/hardware";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -106,9 +107,10 @@ export const metadata: Metadata = {
 
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const showGpuServers = (await loadHardware()) !== null;
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -119,7 +121,7 @@ export default function RootLayout({
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <ThemeProvider>
-          <SiteHeader />
+          <SiteHeader showGpuServers={showGpuServers} />
           <div className="pt-16">{children}</div>
           <SiteFooter />
         </ThemeProvider>

@@ -1,7 +1,8 @@
 import "server-only";
+import { readLake } from "./s3data";
 
-// Local preview of hardware listings (docs/HARDWARE.md). Reads the validator's JSON from a file outside git.
-// Without HARDWARE_PREVIEW_FILE there is no data and /gpu-servers is a 404, so production shows nothing.
+// Hardware listings (docs/HARDWARE.md). The site reads published/hardware/listings.json from the lake.
+// HARDWARE_PREVIEW_FILE swaps in a local validator output, drafts included, for previewing.
 
 export interface HardwareOffer {
   product: string;
@@ -29,9 +30,22 @@ export interface HardwareSubmission {
   blockers: string[];
 }
 
+/** Null means there is nothing to show: no page, no nav link, no sitemap entry. */
 export async function loadHardware(): Promise<HardwareSubmission | null> {
   const file = process.env.HARDWARE_PREVIEW_FILE;
-  if (!file) return null;
-  const { readFile } = await import("node:fs/promises");
-  return JSON.parse(await readFile(file, "utf8")) as HardwareSubmission;
+  if (file) {
+    const { readFile } = await import("node:fs/promises");
+    return JSON.parse(await readFile(file, "utf8")) as HardwareSubmission;
+  }
+  try {
+    const body = await readLake("hardware/listings.json");
+    if (!body) return null;
+    const data = JSON.parse(body) as HardwareSubmission;
+    const today = new Date().toISOString().slice(0, 10);
+    const expired = !data.vendor.valid_until || data.vendor.valid_until < today;
+    return data.publishable && !expired && data.offers.length ? data : null;
+  } catch (err) {
+    console.error(`hardware listings unavailable: ${(err as Error).message}`);
+    return null;
+  }
 }
