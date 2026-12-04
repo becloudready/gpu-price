@@ -38,7 +38,7 @@ export default function SiteHeader() {
               <Link href="/" className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">
                 GPU <span className="text-brand">Price</span>
               </Link>
-              <a href={bcr("", "header_brand")} target="_blank" rel="noopener"
+              <a href={bcr()} target="_blank" rel="noopener"
                  className="mt-1 flex items-center gap-1 text-[10px] text-slate-500 transition-colors hover:text-azure-600 dark:text-zinc-400 dark:hover:text-azure">
                 by
                 <Image src="/bcr-logo.svg" alt="" width={14} height={14} className="h-3 w-auto" />

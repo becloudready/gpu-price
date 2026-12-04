@@ -5,10 +5,17 @@ import { loadHardware, type HardwareOffer } from "@/lib/hardware";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: { absolute: "GPU Server Prices: H100, H200, B200, B300 (Buy)" },
-  robots: { index: false, follow: false },
-};
+// Indexable only when the data may be published, matching the sitemap.
+export async function generateMetadata(): Promise<Metadata> {
+  const publishable = (await loadHardware())?.publishable === true;
+  return {
+    title: { absolute: "GPU Server Prices: H100, H200, B200, B300 (Buy)" },
+    description:
+      "Vendor guide prices to buy GPU servers and AI servers: HGX H100, H200, B200 and B300 systems, racks and GPU cards.",
+    alternates: { canonical: "/gpu-servers" },
+    robots: { index: publishable, follow: publishable },
+  };
+}
 
 const SECTIONS = [
   { category: "gpu_server", title: "GPU servers" },
