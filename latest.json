@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-03",
-  "data_date": "2026-12-03",
-  "window_start": "2026-11-26",
+  "date": "2026-12-04",
+  "data_date": "2026-12-04",
+  "window_start": "2026-11-27",
   "ok": true,
   "reason": null,
   "gpus": [
     {
       "gpu": "A100 80GB",
-      "cheapest": 0.8,
+      "cheapest": 0.81,
       "provider": "Lium",
       "median": 2.05,
       "median_change_pct": 0.0,
@@ -26,14 +26,14 @@
       "cheapest": 7.49,
       "provider": "Civo",
       "median": 11.44,
-      "median_change_pct": 0.0,
+      "median_change_pct": -9.44,
       "providers": 13
     },
     {
       "gpu": "H100",
       "cheapest": 2.5,
       "provider": "Koyeb",
-      "median": 3.47,
+      "median": 3.46,
       "median_change_pct": 1.03,
       "providers": 25
     },
@@ -46,21 +46,21 @@
       "providers": 17
     }
   ],
-  "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/2026-12-03.png",
-  "image_alt": "Horizontal bar charts of the cheapest on-demand price per GPU-hour from each provider for H100 (25 providers, median $3.47) and B200 (14 providers, median $8.98), snapshot of Dec 3.",
+  "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/2026-12-04.png",
+  "image_alt": "Horizontal bar charts of the cheapest on-demand price per GPU-hour from each provider for H100 (25 providers, median $3.46) and B200 (14 providers, median $8.98), snapshot of Dec 4.",
   "thread": [
-    "GPU prices this week: H100 up 1.0%, B200 up 3.3%\n\nWhat changed:\nLatitude H100 $1.66 to $3.37 and 1 more GPU (Dec 3)\nCoreWeave B200 $8.60 to $14.38 and 5 more GPUs (Dec 1)\nDenvr A100 80GB $1.50 to $2.05 and 2 more GPUs (Dec 2)",
-    "H100: the median across 22 providers rose from $3.40 to $3.43 this week, after CoreWeave's H100 went from $6.16 to $8.07 on Dec 1 and Latitude's H100 went from $1.66 to $3.37 on Dec 3. Lowest listed: $2.50 (Koyeb). For comparison, AWS charges $6.88, about twice the median.",
-    "B200: the median across 11 providers rose from $8.99 to $9.29 on Dec 1, when CoreWeave's B200 went from $8.60 to $14.38. Best price: $4.51 (Excess Supply). AWS lists it at $14.24, 1.6x the median.",
+    "GPU price watch, 7-day view: H100 up 1.0%, B200 up 3.3%\n\nBiggest moves:\nLatitude H100 $1.66 to $3.37 and 1 more GPU (Dec 3)\nCoreWeave B200 $8.60 to $14.38 and 5 more GPUs (Dec 1)\nDenvr A100 80GB $1.50 to $2.05 and 2 more GPUs (Dec 2)",
+    "Across 22 providers, the H100 median rose from $3.40 to $3.43 this week, after CoreWeave's H100 went from $6.16 to $8.07 on Dec 1 and Latitude's H100 went from $1.66 to $3.37 on Dec 3. Cheapest: $2.50 (Koyeb). For comparison, AWS charges $6.88, about twice the median.",
+    "Across 11 providers, the B200 median rose from $8.99 to $9.29 on Dec 1, when CoreWeave's B200 went from $8.60 to $14.38. Best price: $4.51 (Excess Supply). For comparison, AWS charges $14.24, 1.6x the median.",
     "CoreWeave changed list prices on 6 GPUs on Dec 1: L40 $1.25 to $2.65, RTX PRO 6000 $2.50 to $4.90, B200 $8.60 to $14.38, L40S $2.25 to $3.30, H100 $6.16 to $8.07, H200 $6.31 to $8.14.",
-    "Across 15 providers, the RTX PRO 6000 median was little changed at $2.20 per GPU-hour. Latitude went from $1.90 to $6.00 on Dec 3; Hyperstack went from $1.85 to $2.10 on Dec 2. Cheapest listed: $1.35 (Excess Supply). AWS is at $3.36, 1.5x the median.",
-    "Across 4 providers, the RTX 4090 median rose from $0.45 to $0.55 on Dec 2, when Excess Supply's RTX 4090 went from $0.40 to $0.60. Cheapest listed: $0.35 (Lium).",
-    "H100 prices across 25 providers, with history and a cost calculator:\nhttps://gpuprice.becloudready.com/gpu/h100?utm_source=x&utm_medium=social&utm_campaign=daily_thread\n\nSee bad data or a cloud we miss? Open an issue or PR:\nhttps://github.com/becloudready/gpu-price"
+    "RTX PRO 6000 median across 15 providers was little changed at $2.20 per GPU-hour. Latitude went from $1.90 to $6.00 on Dec 3; Hyperstack went from $1.85 to $2.10 on Dec 2. Lowest listed: $1.35 (Excess Supply). AWS lists it at $3.36, 1.5x the median.",
+    "Across 4 providers, the RTX 4090 median rose from $0.45 to $0.55 on Dec 2, when Excess Supply's RTX 4090 went from $0.40 to $0.60. Cheapest listed: $0.32 (Lium).",
+    "Compare all 25 H100 providers, with price history:\nhttps://gpuprice.becloudready.com/gpu/h100?utm_source=x&utm_medium=social&utm_campaign=daily_thread\n\nMissing a provider or a wrong price? Open source, PRs welcome:\nhttps://github.com/becloudready/gpu-price"
   ],
   "warnings": [
     "CoreWeave moved 4 GPU prices by 47% or more (L40 $1.25 to $2.65, RTX PRO 6000 $2.50 to $4.90, B200 $8.60 to $14.38); check the provider's page before reading it as a market move",
     "Latitude moved 2 GPU prices by 103% or more (RTX PRO 6000 $1.90 to $6.00, H100 $1.66 to $3.37); check the provider's page before reading it as a market move",
     "Excess Supply moved 1 GPU price by 50% or more (RTX 4090 $0.40 to $0.60); check the provider's page before reading it as a market move"
   ],
-  "post_delay_minutes": 9
+  "post_delay_minutes": 25
 }
