@@ -28,9 +28,10 @@ export default function PopularClouds({ offers }: { offers: Offer[] }) {
         <h2 id="popular-clouds" className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Popular neo clouds</h2>
         <p className="text-xs text-zinc-500">Lowest on-demand price per GPU-hour. Our selection of widely shortlisted providers, not a ranking.</p>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* A swipeable row on phones, so eight cards do not push the rest of the page down. */}
+      <ul className="flex snap-x gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
         {cards.map((c) => (
-          <li key={c.id}>
+          <li key={c.id} className="w-64 shrink-0 snap-start sm:w-auto">
             <Link href={`/provider/${slugify(c.id)}`}
               className="block h-full rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-azure dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-azure">
               <div className="flex items-center gap-2.5">

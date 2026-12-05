@@ -5,7 +5,7 @@ import { FIELDS, type Field, type LeadKind } from "@/lib/leads";
 import { bcr, LINKS } from "@/lib/site";
 
 const control =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
+  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
 const labelClass = "block text-sm font-medium text-slate-700 dark:text-zinc-300";
 const button = "rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60";
 
@@ -40,11 +40,13 @@ type Props = {
   kind: "quote" | "cluster" | "supplier";
   submitLabel: string;
   consent: string;
+  /** One row on desktop, for embedding the first step in another page. */
+  compact?: boolean;
   /** Controlled select for the quote form's system field. */
   system?: { options: string[]; value: string; onChange: (v: string) => void };
 };
 
-export default function LeadForm({ kind, submitLabel, consent, system }: Props) {
+export default function LeadForm({ kind, submitLabel, consent, system, compact }: Props) {
   const [step, setStep] = useState<"form" | "details" | "done">("form");
   const [first, setFirst] = useState<{ id?: string; email?: string }>({});
   const [busy, setBusy] = useState(false);
@@ -76,6 +78,7 @@ export default function LeadForm({ kind, submitLabel, consent, system }: Props) 
     return <p role="status" className="mt-3 text-sm font-medium text-emerald-600">Received. We will reply by email.</p>;
 
   const fields = FIELDS[step === "details" ? "supplier_details" : kind];
+  const row = compact && step === "form";
   return (
     <>
       {step === "details" && (
@@ -83,9 +86,10 @@ export default function LeadForm({ kind, submitLabel, consent, system }: Props) 
           Saved. These optional details help us match you with buyers.
         </p>
       )}
-      <form key={step} onSubmit={submit} className="mt-4 grid max-w-2xl gap-3 sm:grid-cols-2">
+      <form key={step} onSubmit={submit} className={`mt-3 grid gap-3 ${row ? "grid-cols-2 lg:grid-cols-4" : "max-w-2xl sm:grid-cols-2"}`}>
         {fields.map((f) => (
-          <label key={f.name} className={`${labelClass} ${f.wide ? "sm:col-span-2" : ""}`}>
+          <label key={f.name}
+            className={`${labelClass} ${row ? (f.name === "company" || f.name === "email" ? "col-span-2 lg:col-span-1" : "") : f.wide ? "sm:col-span-2" : ""}`}>
             {f.label}
             {f.name === "product" && system ? (
               <Control f={{ ...f, options: system.options }} value={system.value} onChange={system.onChange} />
@@ -96,7 +100,7 @@ export default function LeadForm({ kind, submitLabel, consent, system }: Props) 
         ))}
         {/* honeypot: hidden from people and assistive tech */}
         <input name="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-        <div className="sm:col-span-2">
+        <div className={row ? "col-span-full" : "sm:col-span-2"}>
           <div className="flex items-center gap-4">
             <button type="submit" disabled={busy} className={button}>
               {busy ? "Sending..." : step === "details" ? "Add details" : submitLabel}

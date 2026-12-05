@@ -2,6 +2,7 @@ import Dashboard from "@/components/Dashboard";
 import TrendsSection from "@/components/TrendsSection";
 import PopularClouds from "@/components/PopularClouds";
 import Faq, { buildFaq } from "@/components/Faq";
+import LeadForm from "@/components/LeadForm";
 import { LINKS } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -126,7 +127,22 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
       />
-      <Dashboard beforeTable={offers.length > 0 ? <PopularClouds offers={offers} /> : null}>
+      <Dashboard
+        beforeTable={
+          <>
+            {offers.length > 0 && <PopularClouds offers={offers} />}
+            <section aria-labelledby="list-gpus"
+              className="mb-6 rounded-xl border border-zinc-200 bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900/40">
+              <h2 id="list-gpus" className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">List your GPUs</h2>
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                Have bare metal GPUs or servers to rent or sell? We review every supplier before anything is published.
+              </p>
+              <LeadForm compact kind="supplier" submitLabel="List my GPUs"
+                consent="BeCloudReady uses these details to review your offer and contact you." />
+            </section>
+          </>
+        }
+      >
         <TrendsSection />
       </Dashboard>
       {offers.length > 0 && (
