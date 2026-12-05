@@ -23,6 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/matrix`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${siteUrl}/calculator`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${siteUrl}/trends`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    { url: `${siteUrl}/gpu-clusters`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${siteUrl}/list-your-gpus`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
   ];
   // Listed only when the page exists and may be indexed; otherwise it is a 404 or noindex.
   if ((await loadHardware().catch(() => null))?.publishable)

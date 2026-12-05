@@ -41,3 +41,24 @@ Put `HARDWARE_PREVIEW_FILE=/absolute/path/to/records.json` in `dashboard/.env.lo
 
 ## Not built yet
 Several vendors on one page, supersede history and per-model pages. "Request quote" opens our Calendly.
+
+## Leads
+
+| Form | Page | `interest_type` |
+|---|---|---|
+| Hardware quote | `/gpu-servers` | `hardware_quote` |
+| Cluster capacity request | `/gpu-clusters` | `cluster_request` |
+| Supplier listing (2 steps) | `/list-your-gpus` | `hardware_vendor` |
+
+All post to `/api/leads`, which inserts into the `leads` table of the `bcr-leads` D1 database (shared with
+becloudready.com; `source_page` is the page above). Supplier step 2 appends to the step 1 row. Nothing is
+published automatically.
+
+Slack notification: create an incoming webhook, then from `dashboard/` run
+`npx wrangler secret put LEAD_SLACK_WEBHOOK`. The URL is a secret; never commit it. Without it leads are still
+stored. To read them:
+
+```
+npx wrangler d1 execute bcr-leads --remote --command \
+  "SELECT created_at, interest_type, email, company, message FROM leads WHERE source_page IN ('/gpu-servers','/gpu-clusters','/list-your-gpus') ORDER BY created_at DESC LIMIT 20"
+```

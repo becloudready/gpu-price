@@ -9,11 +9,14 @@
 	"assets": { "binding": "ASSETS", "directory": ".open-next/assets" },
 	"services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "gpu-price" }],
 	"routes": [{ "pattern": "gpuprice.becloudready.com", "custom_domain": true }],
+	// Leads from the site forms go into the same table becloudready.com uses. The schema is owned by that site.
+	"d1_databases": [{ "binding": "LEADS_DB", "database_name": "bcr-leads", "database_id": "95565659-d5c9-473a-8912-0fb7ce17703e" }],
 	"observability": { "enabled": true },
 	"upload_source_maps": true,
 	// Non-secret settings. Secrets (never put these here):
 	//   wrangler secret put GPU_PRICE_AWS_ACCESS_KEY_ID
 	//   wrangler secret put GPU_PRICE_AWS_SECRET_ACCESS_KEY
+	//   wrangler secret put LEAD_SLACK_WEBHOOK   (Slack incoming webhook for new leads)
 	"vars": {
 		"NEXT_PUBLIC_SITE_URL": "https://gpuprice.becloudready.com",
 		"NEXT_PUBLIC_DATA_BASE_URL": "/data",

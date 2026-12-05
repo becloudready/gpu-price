@@ -6,3 +6,5 @@ GPU_PRICE_AWS_SECRET_ACCESS_KEY=
 # GPU_PRICE_AWS_SESSION_TOKEN=
 S3_BUCKET=gpu-price-data-437642028138
 AWS_REGION=us-east-1
+# Optional: Slack incoming webhook for lead notifications
+# LEAD_SLACK_WEBHOOK=

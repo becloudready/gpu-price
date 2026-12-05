@@ -47,6 +47,8 @@ export default function SiteFooter() {
               <li><Link className={link} href="/matrix">Comparison matrix</Link></li>
               <li><Link className={link} href="/trends">Price trends</Link></li>
               <li><Link className={link} href="/calculator">TCO calculator</Link></li>
+              <li><Link className={link} href="/gpu-clusters">Request a GPU cluster</Link></li>
+              <li><Link className={link} href="/list-your-gpus">List your GPUs</Link></li>
             </ul>
           </nav>
           <nav aria-label="beCloudReady">
