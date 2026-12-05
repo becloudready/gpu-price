@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import QuoteForm, { QuoteButton } from "@/components/QuoteForm";
 import { Crumbs, Shell } from "@/components/SeoPage";
 import { loadHardware, type HardwareOffer } from "@/lib/hardware";
-import { LINKS } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -38,10 +38,6 @@ function price(o: HardwareOffer) {
 
 const leadTime = (o: HardwareOffer) =>
   o.lead_time_min_weeks === null ? "On request" : `${o.lead_time_min_weeks} to ${o.lead_time_max_weeks ?? "?"} weeks`;
-
-/** Leads come to us, not the vendor; utm_content records which system the visitor asked about. */
-const quoteUrl = (product: string) =>
-  `${LINKS.calendly}?utm_source=gpuprice&utm_medium=gpu_servers&utm_campaign=quote&utm_content=${encodeURIComponent(product)}`;
 
 const KIND = { list: "List price", guide: "Guide price", firm_quote: "Firm quote", on_request: "" };
 
@@ -99,10 +95,7 @@ export default async function GpuServersPage() {
                         </div>
                       </td>
                       <td className="px-3 py-2 text-right">
-                        <a href={quoteUrl(o.product)} target="_blank" rel="noopener noreferrer"
-                          className="whitespace-nowrap rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">
-                          Request quote
-                        </a>
+                        <QuoteButton product={o.product} />
                       </td>
                     </tr>
                   ))}
@@ -112,6 +105,7 @@ export default async function GpuServersPage() {
           </section>
         );
       })}
+      <QuoteForm products={offers.map((o) => o.product)} />
       <div className="space-y-1 text-xs text-slate-500">
         <p>
           Supplied by {vendor.vendor_name ?? "a hardware vendor"}. Valid {vendor.valid_from} to {vendor.valid_until}.
