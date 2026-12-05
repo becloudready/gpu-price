@@ -34,6 +34,11 @@ jobs:
           echo "DATE=${DATE}" >> "$GITHUB_ENV"
           PYTHONPATH=src python -m gpuprice.daily_post --input "${SITE}/data/trends/daily.json" --out-dir daily --date "${DATE}"
 
+      # Optional extra: if this fails, latest.json is unchanged and the weekly thread is posted as before.
+      - name: Build the image carousel
+        continue-on-error: true
+        run: PYTHONPATH=src python -m gpuprice.daily_themes --input "${SITE}/data/trends/daily.json" --latest daily/latest.json
+
       - name: Publish to the weekly-charts branch
         run: |
           set -euo pipefail
@@ -47,7 +52,11 @@ jobs:
           fi
           cp daily/latest.json /tmp/wc/latest.json
           if [ -f "daily/${DATE}.png" ]; then cp "daily/${DATE}.png" /tmp/wc/; fi
+          if [ -d "daily/carousel/${DATE}" ]; then
+            mkdir -p /tmp/wc/carousel && rm -rf "/tmp/wc/carousel/${DATE}" && cp -r "daily/carousel/${DATE}" /tmp/wc/carousel/
+          fi
           cd /tmp/wc
+          if [ -d carousel ]; then ls -1d carousel/*/ | sort | head -n -14 | xargs -r rm -rf; fi
           # keep the last 14 daily charts so the branch does not grow without bound
           ls -1 [0-9]*.png 2>/dev/null | sort | head -n -14 | xargs -r rm -f
           git config user.name "github-actions[bot]"
@@ -66,6 +75,23 @@ jobs:
           done
           curl -sfI "${BASE}/latest.json" >/dev/null || { echo "latest.json not reachable at ${BASE}"; exit 1; }
           if [ -f "daily/${DATE}.png" ]; then curl -sfI "${BASE}/${DATE}.png" >/dev/null || { echo "PNG not reachable"; exit 1; }; fi
+
+      - name: Check the carousel files are reachable
+        run: |
+          python - <<'PY'
+          import json, time, urllib.request
+          c = json.load(open("daily/latest.json")).get("carousel")
+          for url in ([s["image_url"] for s in c["slides"]] + [c["pdf_url"]]) if c else []:
+              for attempt in range(6):
+                  try:
+                      urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30)
+                      break
+                  except Exception:
+                      if attempt == 5:
+                          raise
+                      time.sleep(10)
+              print("ok", url)
+          PY
 
       - name: Show the thread
         run: |

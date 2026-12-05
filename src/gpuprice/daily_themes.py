@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Plain-language image set for the daily post, one chip a day, for readers who are not data people.
+
+Usage (from repo root):
+  python -m gpuprice.daily_themes --input https://gpuprice.becloudready.com/data/trends/daily.json --out-dir samples
+  (add --chip H100|H200|B200 to force one; default is the rotation for --date)
+
+Slides: the price range, big-name clouds against the rest, the cost of a month, and on Mondays and Fridays one
+line chart of several chips. Writes a PNG per slide, the same slides as a PDF (LinkedIn document carousel) and <chip>.json with
+a narrative and alt text per slide, a LinkedIn caption and an X thread. The sanity checks of daily_post apply.
+
+The daily workflow runs it with --latest daily/latest.json after daily_post: the set is added as latest.json's
+"carousel" field (null on days the weekly thread should be posted instead).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+from gpuprice import daily_post as dp
+
+CHIPS = ["H100", "H200", "B200"]  # rotated daily
+TREND_CHIPS = {"B200": "#FF4D8D", "H200": "#FFB020", "H100": "#22D3EE", "A100 80GB": "#8B5CF6"}  # colours on dark
+TREND_DAYS = 56
+MIN_TREND = 4  # providers listed at both ends before a trend line is drawn
+BIG_DAY_PCT = 3.0  # a one-day like-for-like median move this large on a charted GPU beats the rotation
+HOURS = 730  # in a month
+TREND_WEEKDAYS = {0, 4}  # the line chart changes little day to day: Mondays and Fridays only
+NIGHT, GREY = "#0B1020", "#CBD5E1"
+CAVEAT = "Published list prices. Networking, storage, support and minimum order differ between companies."
+
+
+def pick_chip(data: dict, day: str, end: str | None = None) -> str:
+    """"weekly" (the existing thread) on the day the market moves, otherwise the chips in turn. The test is the
+    like-for-like median against the previous day, so one move preempts the rotation once, not for a week."""
+    gpus = dp.analyse(data, end, window=1)["gpus"]
+    if any(abs(gpus[g]["change_pct"] or 0) >= BIG_DAY_PCT for g in dp.CHART_GPUS if g in gpus):
+        return "weekly"
+    return CHIPS[date.fromisoformat(day).toordinal() % len(CHIPS)]
+
+
+# ---------------------------------------------------------------- numbers
+
+def facts(a: dict, chip: str) -> dict:
+    g = a["gpus"][chip]
+    items = sorted(g["prices"].items(), key=lambda kv: (kv[1], kv[0]))
+    big = {p: v for p, v in items if p in dp.HYPERSCALERS}
+    other = [v for p, v in items if p not in dp.HYPERSCALERS]
+    return {"chip": chip, "n": len(items), "low": items[0], "high": items[-1], "typical": g["median"], "big": big,
+            "big_typical": statistics.median(big.values()) if len(big) >= 2 else None,
+            "other_typical": statistics.median(other) if other else None}
+
+
+def premium(ratio: float) -> str:
+    return "about twice as much" if 1.9 <= ratio <= 2.15 else f"{(ratio - 1) * 100:.0f}% more"
+
+
+def month(price: float) -> str:
+    return f"${round(price * HOURS, -2):,.0f}"
+
+
+def trend_series(data: dict, end: str) -> list[dict]:
+    """Typical price per chip over time, at the providers listed on both the first and last day. A day on which one
+    of them has no reading is left out: a missing reading is not a price change."""
+    first = (date.fromisoformat(end) - timedelta(days=TREND_DAYS)).isoformat()
+    broken = {n["provider"] for n in data.get("notes", []) if n["dt"] > first}
+    out = []
+    for chip in TREND_CHIPS:
+        price = {(r["dt"], r["p"]): r["min"] for r in data["rows"]
+                 if r["g"] == chip and r["t"] == "on_demand" and first <= r["dt"] <= end}
+        days = sorted({d for d, _ in price})
+        if len(days) < 2 or days[-1] != end:
+            continue
+        same = [p for p in {p for _, p in price} if (days[0], p) in price and (end, p) in price and p not in broken]
+        if len(same) < MIN_TREND:
+            continue
+        points = [(d, statistics.median(price[(d, p)] for p in same)) for d in days
+                  if all((d, p) in price for p in same)]
+        out.append({"chip": chip, "n": len(same), "points": points,
+                    "pct": (points[-1][1] / points[0][1] - 1) * 100})
+    return out
+
+
+def change_word(pct: float) -> str:
+    return "no change" if abs(pct) < 1 else f"{'up' if pct > 0 else 'down'} {abs(pct):.0f}%"
+
+
+def trend_headline(series: list[dict]) -> str:
+    moved = [s for s in series if abs(s["pct"]) >= 1]
+    if not moved:
+        return "AI chip rental prices\nhave not moved"
+    if len(moved) == 1:
+        s = moved[0]
+        return f"Only the {s['chip'].split()[0]} moved:\n{change_word(s['pct'])}"
+    ups = sum(s["pct"] > 0 for s in moved)
+    way = "up" if ups == len(moved) else "down" if ups == 0 else "on the move"
+    return f"{len(moved)} of {len(series)} AI chips\nare {way}"
+
+
+# ---------------------------------------------------------------- drawing
+
+def _plt():
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams["text.parse_math"] = False  # two "$" in one label must not start math mode
+    return plt
+
+
+def _canvas(title: str, sub: str, end: str, bg: str = "white", ink: str = dp.INK, muted: str = dp.MUTED):
+    fig = _plt().figure(figsize=(8, 10), dpi=135, facecolor=bg)
+    fig.text(0.06, 0.955, title, fontsize=28, fontweight="bold", color=ink, va="top", linespacing=1.15)
+    fig.text(0.06, 0.83, sub, fontsize=15, color=muted, va="top", linespacing=1.4)
+    d = date.fromisoformat(end)
+    fig.text(0.06, 0.03, "gpuprice.becloudready.com", fontsize=14, fontweight="bold", color=dp.ORANGE)
+    fig.text(0.94, 0.03, f"Published prices, {d:%b} {d.day}", fontsize=12, color=muted, ha="right")
+    return fig
+
+
+def _big_bars(fig, items: list[tuple]) -> None:
+    """A few wide bars with large figures: (label, value, colour)."""
+    ax = fig.add_axes((0.06, 0.15, 0.88, 0.57))
+    top = max(v for _, v, _ in items)
+    for i, (_, v, colour) in enumerate(items):
+        ax.bar(i, v, 0.66, color=colour)
+        ax.text(i, v + top * 0.025, dp.money(v), ha="center", va="bottom", fontsize=25, fontweight="bold", color=dp.INK)
+    ax.set_xticks(range(len(items)), [label for label, _, _ in items], fontsize=15, color=dp.INK, linespacing=1.4)
+    ax.set_ylim(0, top * 1.15)
+    ax.set_yticks([])
+    ax.tick_params(length=0, pad=10)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+
+
+def draw_trend(series: list[dict], end: str):
+    """Glowing lines on a dark background. Height shows which chip costs more; labels give the change."""
+    import matplotlib.dates as mdates
+    import matplotlib.patheffects as pe
+
+    first = date.fromisoformat(min(s["points"][0][0] for s in series))
+    weeks = round((date.fromisoformat(end) - first).days / 7)
+    fig = _canvas(trend_headline(series), f"Typical rental price, last {weeks} weeks\nHigher line = costs more", end,
+                  bg=NIGHT, ink="white", muted="#94A3B8")
+    ax = fig.add_axes((0.06, 0.13, 0.66, 0.6), facecolor=NIGHT)
+    top = max(v for s in series for _, v in s["points"])
+    for s in sorted(series, key=lambda s: -s["points"][-1][1]):
+        colour = TREND_CHIPS[s["chip"]]
+        x = [date.fromisoformat(d) for d, _ in s["points"]]
+        y = [v for _, v in s["points"]]
+        for width, alpha in ((18, 0.07), (11, 0.12), (7, 0.2)):  # glow
+            ax.plot(x, y, color=colour, lw=width, alpha=alpha, solid_capstyle="round")
+        ax.plot(x, y, color=colour, lw=4, solid_capstyle="round", path_effects=[pe.Normal()])
+        ax.fill_between(x, y, color=colour, alpha=0.07)
+        ax.scatter([x[-1]], [y[-1]], s=130, color=colour, edgecolor="white", linewidth=2, zorder=5, clip_on=False)
+        for dy, text, size, weight in ((top * 0.012, s["chip"].split()[0], 21, "bold"),
+                                       (-top * 0.034, change_word(s["pct"]), 13, "normal")):
+            ax.annotate(text, (x[-1], y[-1] + dy), xytext=(16, 0), textcoords="offset points", fontsize=size,
+                        fontweight=weight, color=colour, va="center", annotation_clip=False)
+    ax.set_xlim(first, date.fromisoformat(end))
+    ax.set_ylim(0, top * 1.1)
+    ax.set_yticks([])
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    ax.tick_params(length=0, labelsize=15, pad=10, colors="#94A3B8")
+    for name, spine in ax.spines.items():
+        spine.set_visible(name == "bottom")
+        spine.set_color("#334155")
+    return fig
+
+
+# ---------------------------------------------------------------- slides
+# A slide is {"key", "narrative", "alt", "draw": () -> figure}. Narratives carry no URL.
+
+def slides_for(a: dict, data: dict, chip: str, with_trend: bool = True) -> list[dict]:
+    if chip not in a["gpus"]:
+        return []
+    f, end = facts(a, chip), a["end"]
+    (low_p, low), (high_p, high) = f["low"], f["high"]
+    cheap, dear = dp.provider_name(low_p), dp.provider_name(high_p)
+
+    def draw_range():
+        fig = _canvas(f"Renting one {chip}:\n{dp.money(low)} to {dp.money(high)} an hour",
+                      f"The same AI chip, priced by {f['n']} companies", end)
+        _big_bars(fig, [(f"Cheapest\n{cheap}", low, dp.AZURE), ("Typical", f["typical"], GREY),
+                        (f"Most expensive\n{dear}", high, dp.ORANGE)])
+        return fig
+
+    slides = [{"key": "range", "draw": draw_range,
+               "narrative": f"Renting one {chip} costs {dp.money(low)} an hour at {cheap} and {dp.money(high)} at "
+                            f"{dear}. Typical across {f['n']} companies: {dp.money(f['typical'])}.",
+               "alt": f"Three bars: cheapest {dp.money(low)}, typical {dp.money(f['typical'])}, most expensive "
+                      f"{dp.money(high)} per hour for one {chip}."}]
+
+    big, other = f["big_typical"], f["other_typical"]
+    if big and other and big / other >= 1.1:
+        names = ", ".join(dp.provider_name(p) for p in f["big"])
+        words = premium(big / other)
+
+        def draw_big():
+            fig = _canvas(f"Big-name clouds charge\n{words}",
+                          f"Typical price to rent one {chip} for an hour\nBig names here: {names}", end)
+            _big_bars(fig, [("Other\nGPU clouds", other, dp.AZURE), ("Big-name\nclouds", big, dp.ORANGE)])
+            return fig
+
+        slides.append({"key": "big-names", "draw": draw_big,
+                       "narrative": f"Big-name clouds ({names}) typically charge {dp.money(big)} an hour for one {chip}. "
+                                    f"Other GPU clouds: {dp.money(other)}.",
+                       "alt": f"Two bars: other GPU clouds {dp.money(other)}, big-name clouds {dp.money(big)}."})
+
+    def draw_month():
+        fig = _canvas(f"One {chip}, rented\nall month", f"Same chip, running day and night ({HOURS} hours)", end)
+        for y, label, price, colour, who in [(0.62, "Cheapest", low, dp.AZURE, cheap),
+                                             (0.34, "Most expensive", high, dp.ORANGE, dear)]:
+            fig.text(0.5, y + 0.09, f"{label}: {who}", ha="center", fontsize=18, color=dp.INK)
+            fig.text(0.5, y, month(price), ha="center", va="center", fontsize=84, fontweight="bold", color=colour)
+        fig.text(0.5, 0.17, f"Difference: about {month(high - low)} a month, per chip", ha="center", fontsize=18,
+                 fontweight="bold", color=dp.INK)
+        return fig
+
+    slides.append({"key": "month", "draw": draw_month,
+                   "narrative": f"Run one {chip} all month: about {month(low)} at the cheapest, {month(high)} at the most "
+                                "expensive. List prices, before any discount.",
+                   "alt": f"Monthly cost of one {chip}: {month(low)} against {month(high)}."})
+
+    series = trend_series(data, end) if with_trend else []
+    if len(series) >= 2:
+        summary = ", ".join(f"{s['chip'].split()[0]} {change_word(s['pct'])}" for s in series)
+        slides.append({"key": "trend", "draw": lambda: draw_trend(series, end),
+                       "narrative": f"How rental prices moved over recent weeks: {summary}. Compares only companies "
+                                    "listed for the whole period.",
+                       "alt": f"Line chart of typical rental prices: {summary}."})
+    return slides
+
+
+# ---------------------------------------------------------------- output
+
+def site_link(source: str, chip: str) -> str:
+    return f"{dp.SITE}/?utm_source={source}&utm_medium=social&utm_campaign=daily_{chip.lower()}"
+
+
+def check_slides(slides: list[dict]) -> str | None:
+    if len(slides) < 2:
+        return f"only {len(slides)} slide(s), need at least 2"
+    for s in slides:
+        if len(s["narrative"]) > dp.POST_LIMIT:
+            return f"{s['key']}: narrative is {len(s['narrative'])} characters"
+    return None
+
+
+def build(data: dict, chip: str, today: str, out_dir: Path, end: str | None = None) -> dict:
+    a = dp.analyse(data, end)
+    reason = dp.sanity(a, today)
+    slides = [] if reason else slides_for(a, data, chip, date.fromisoformat(today).weekday() in TREND_WEEKDAYS)
+    reason = reason or check_slides(slides)
+    res = {"date": today, "data_date": a["end"], "chip": chip, "ok": reason is None, "reason": reason,
+           "slides": [], "pdf": None, "linkedin_text": None, "x_thread": None}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    slug = chip.lower()
+    if reason is None:
+        plt = _plt()
+        from matplotlib.backends.backend_pdf import PdfPages
+
+        res["pdf"] = f"{today}-{slug}.pdf"
+        with PdfPages(out_dir / res["pdf"]) as pdf:
+            for i, s in enumerate(slides, 1):
+                name = f"{today}-{slug}-{i}-{s['key']}.png"
+                fig = s["draw"]()
+                fig.savefig(out_dir / name, facecolor=fig.get_facecolor())
+                pdf.savefig(fig, facecolor=fig.get_facecolor())
+                plt.close(fig)
+                res["slides"].append({"file": name, "narrative": s["narrative"], "alt": s["alt"]})
+        opener = f"What does it cost to rent an {chip}? ({dp.day_label(today)})"
+        res["linkedin_text"] = "\n\n".join([opener, *(s["narrative"] for s in slides), CAVEAT,
+                                            f"Click through the charts. Live prices:\n{site_link('linkedin', chip)}"])
+        # One post per slide, image attached; the opener leads the first and the only link closes the thread.
+        thread = [s["narrative"] for s in slides]
+        if len(opener) + 2 + len(thread[0]) <= dp.POST_LIMIT:
+            thread[0] = f"{opener}\n\n{thread[0]}"
+        res["x_thread"] = thread + [f"{CAVEAT}\n\nLive prices:\n{site_link('x', chip)}"]
+    (out_dir / f"{slug}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
+    return res
+
+
+def attach(latest: Path, data: dict, public_base: str) -> str:
+    """Add today's set to daily_post's latest.json. Returns what happened, for the log."""
+    res = json.loads(latest.read_text(encoding="utf-8"))
+    res["carousel"] = None
+    note = "no carousel: the daily post itself is not ok"
+    if res.get("ok"):
+        today = res["date"]
+        chip = pick_chip(data, today, res["data_date"])
+        note = "no carousel: market moved today, post the weekly thread"
+        if chip != "weekly":
+            folder = f"carousel/{today}"
+            made = build(data, chip, today, latest.parent / folder, res["data_date"])
+            note = f"no carousel: {made['reason']}"
+            if made["ok"]:
+                base = f"{public_base.rstrip('/')}/{folder}"
+                slides = [{"image_url": f"{base}/{s['file']}", "alt": s["alt"]} for s in made["slides"]]
+                res["carousel"] = {
+                    "chip": chip, "slides": slides, "pdf_url": f"{base}/{made['pdf']}",
+                    "pdf_title": f"{chip} rental prices, {dp.day_label(today)}",
+                    "thumbnail_url": slides[0]["image_url"], "linkedin_text": made["linkedin_text"],
+                    "x_thread": made["x_thread"],  # post i carries slides[i]; the last post is text only
+                }
+                note = f"carousel: {chip}, {len(slides)} slides"
+    latest.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
+    return note
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--input", default=f"{dp.SITE}/data/trends/daily.json")
+    ap.add_argument("--out-dir", default="daily")
+    ap.add_argument("--date", default=datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+    ap.add_argument("--end", help="last data day, default the latest in the data")
+    ap.add_argument("--chip", choices=CHIPS)
+    ap.add_argument("--latest", help="add today's set to this latest.json from daily_post")
+    ap.add_argument("--public-base", default=dp.DEFAULT_PUBLIC_BASE)
+    args = ap.parse_args()
+    data = dp.load(args.input)
+    if args.latest:
+        print(attach(Path(args.latest), data, args.public_base))
+        return 0
+    chip = args.chip or pick_chip(data, args.date, args.end)
+    if chip == "weekly":
+        print("market moved today: use the weekly thread (gpuprice.daily_post)")
+        return 0
+    res = build(data, chip, args.date, Path(args.out_dir), args.end)
+    print(f"ok    {chip}: {len(res['slides'])} slides" if res["ok"] else f"FAIL  {chip}: {res['reason']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
