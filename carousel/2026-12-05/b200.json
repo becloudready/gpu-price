@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-05",
+  "data_date": "2026-12-05",
+  "chip": "B200",
+  "ok": true,
+  "reason": null,
+  "slides": [
+    {
+      "file": "2026-12-05-b200-1-range.png",
+      "narrative": "Renting one B200 costs $4.51 an hour at Excess Supply and $14.38 at CoreWeave. Typical across 13 companies: $8.99.",
+      "alt": "Three bars: cheapest $4.51, typical $8.99, most expensive $14.38 per hour for one B200."
+    },
+    {
+      "file": "2026-12-05-b200-2-big-names.png",
+      "narrative": "Big-name clouds (Google Cloud, Oracle, AWS) typically charge $14.00 an hour for one B200. Other GPU clouds: $8.74.",
+      "alt": "Two bars: other GPU clouds $8.74, big-name clouds $14.00."
+    },
+    {
+      "file": "2026-12-05-b200-3-month.png",
+      "narrative": "Run one B200 all month: about $3,300 at the cheapest, $10,500 at the most expensive. List prices, before any discount.",
+      "alt": "Monthly cost of one B200: $3,300 against $10,500."
+    }
+  ],
+  "pdf": "2026-12-05-b200.pdf",
+  "linkedin_text": "What does it cost to rent an B200? (Dec 5)\n\nRenting one B200 costs $4.51 an hour at Excess Supply and $14.38 at CoreWeave. Typical across 13 companies: $8.99.\n\nBig-name clouds (Google Cloud, Oracle, AWS) typically charge $14.00 an hour for one B200. Other GPU clouds: $8.74.\n\nRun one B200 all month: about $3,300 at the cheapest, $10,500 at the most expensive. List prices, before any discount.\n\nPublished list prices. Networking, storage, support and minimum order differ between companies.\n\nClick through the charts. Live prices:\nhttps://gpuprice.becloudready.com/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_b200",
+  "x_thread": [
+    "What does it cost to rent an B200? (Dec 5)\n\nRenting one B200 costs $4.51 an hour at Excess Supply and $14.38 at CoreWeave. Typical across 13 companies: $8.99.",
+    "Big-name clouds (Google Cloud, Oracle, AWS) typically charge $14.00 an hour for one B200. Other GPU clouds: $8.74.",
+    "Run one B200 all month: about $3,300 at the cheapest, $10,500 at the most expensive. List prices, before any discount.",
+    "Published list prices. Networking, storage, support and minimum order differ between companies.\n\nLive prices:\nhttps://gpuprice.becloudready.com/?utm_source=x&utm_medium=social&utm_campaign=daily_b200"
+  ]
+}
