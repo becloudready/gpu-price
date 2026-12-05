@@ -39,6 +39,12 @@ function price(o: HardwareOffer) {
 const leadTime = (o: HardwareOffer) =>
   o.lead_time_min_weeks === null ? "On request" : `${o.lead_time_min_weeks} to ${o.lead_time_max_weeks ?? "?"} weeks`;
 
+const gpuText = (o: HardwareOffer) =>
+  o.gpu ? `${o.gpus_per_unit && o.gpus_per_unit > 1 ? `${o.gpus_per_unit}x ` : ""}${o.gpu}` : "On request";
+
+/** Phones show system, price and the quote button only. */
+const wideOnly = "hidden sm:table-cell";
+
 const KIND = { list: "List price", guide: "Guide price", firm_quote: "Firm quote", on_request: "" };
 
 export default async function GpuServersPage() {
@@ -66,12 +72,12 @@ export default async function GpuServersPage() {
         return (
           <section key={s.category} className="mb-8">
             <h2 className="mb-3 text-xl font-semibold text-slate-900 dark:text-zinc-100">{s.title}</h2>
-            <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-zinc-800">
-              <table className="w-full min-w-[720px] text-left text-sm">
+            <div className="relative overflow-x-auto rounded-lg border border-slate-200 dark:border-zinc-800">
+              <table className="w-full text-left text-sm sm:min-w-[720px]">
                 <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-zinc-900">
                   <tr>
                     {["System", "GPU", "CPU", "RAM", "Condition", "Lead time"].map((h) => (
-                      <th key={h} className="px-3 py-2">{h}</th>
+                      <th key={h} className={`px-3 py-2 ${h === "System" ? "" : wideOnly}`}>{h}</th>
                     ))}
                     <th className="px-3 py-2 text-right">Price</th>
                     <th className="px-3 py-2"><span className="sr-only">Quote</span></th>
@@ -80,15 +86,18 @@ export default async function GpuServersPage() {
                 <tbody className="divide-y divide-slate-200 dark:divide-zinc-800">
                   {rows.map((o) => (
                     <tr key={o.product}>
-                      <td className="px-3 py-2 font-medium text-slate-900 dark:text-zinc-100">{o.product}</td>
-                      <td className="whitespace-nowrap px-3 py-2">
-                        {o.gpu ? `${o.gpus_per_unit && o.gpus_per_unit > 1 ? `${o.gpus_per_unit}x ` : ""}${o.gpu}` : "On request"}
+                      <td className="px-3 py-2 font-medium text-slate-900 dark:text-zinc-100">
+                        {o.product}
+                        <div className="text-xs font-normal text-slate-500 sm:hidden">{gpuText(o)}</div>
                       </td>
-                      <td className="px-3 py-2">{o.cpu ?? "On request"}</td>
-                      <td className="px-3 py-2">{o.ram ?? "On request"}</td>
-                      <td className="px-3 py-2 capitalize">{o.condition}</td>
-                      <td className="whitespace-nowrap px-3 py-2">{leadTime(o)}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-right">
+                      <td className={`whitespace-nowrap px-3 py-2 ${wideOnly}`}>
+                        {gpuText(o)}
+                      </td>
+                      <td className={`px-3 py-2 ${wideOnly}`}>{o.cpu ?? "On request"}</td>
+                      <td className={`px-3 py-2 ${wideOnly}`}>{o.ram ?? "On request"}</td>
+                      <td className={`px-3 py-2 capitalize ${wideOnly}`}>{o.condition}</td>
+                      <td className={`whitespace-nowrap px-3 py-2 ${wideOnly}`}>{leadTime(o)}</td>
+                      <td className="px-3 py-2 text-right sm:whitespace-nowrap">
                         <div className="font-semibold text-slate-900 dark:text-zinc-100">{price(o)}</div>
                         <div className="text-xs text-slate-500">
                           {o.price_low === null ? `per ${o.price_unit}` : `${KIND[o.price_type]}, per ${o.price_unit}`}

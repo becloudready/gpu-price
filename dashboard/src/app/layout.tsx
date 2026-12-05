@@ -122,8 +122,10 @@ export default async function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <ThemeProvider>
           <SiteHeader showGpuServers={showGpuServers} />
-          <div className="pt-16">{children}</div>
-          <SiteFooter />
+          <div className="lg:pl-44">
+            <div className="pt-16">{children}</div>
+            <SiteFooter />
+          </div>
         </ThemeProvider>
         <Analytics />
       </body>

@@ -7,24 +7,34 @@ import { useState } from "react";
 import { useTheme } from "./ThemeProvider";
 import { LINKS, bcr } from "@/lib/site";
 
-const NAV = [
+// Top bar: what we sell. Left sidebar: the free research tools.
+const SELL = [
+  { label: "Providers", href: "/provider" },
+  { label: "GPU Clusters", href: "/gpu-clusters" },
+];
+const TOOLS = [
   { label: "Prices", href: "/" },
   { label: "Compare", href: "/compare" },
   { label: "Trends", href: "/trends" },
   { label: "TCO calculator", href: "/calculator" },
-  { label: "Providers", href: "/provider" },
   { label: "GPUs", href: "/gpu" },
 ];
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
 
 export default function SiteHeader({ showGpuServers = false }: { showGpuServers?: boolean }) {
-  const nav = showGpuServers ? [...NAV, { label: "GPU Servers", href: "/gpu-servers" }] : NAV;
+  const sell = showGpuServers ? [{ label: "GPU Servers", href: "/gpu-servers" }, ...SELL] : SELL;
   const path = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
   const { dark, toggle } = useTheme();
 
+  const linkClass = (href: string) =>
+    `rounded-lg text-sm font-medium transition-colors ${
+      isActive(path, href) ? "bg-brand/10 text-brand-600 dark:text-brand-300" : "text-slate-600 hover:bg-azure/5 hover:text-azure-600 dark:text-zinc-400 dark:hover:text-azure"}`;
+  const current = (href: string) => (isActive(path, href) ? "page" : undefined);
+
   return (
+    <>
     <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-100 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Primary">
         <div className="flex h-16 items-center justify-between">
@@ -47,22 +57,14 @@ export default function SiteHeader({ showGpuServers = false }: { showGpuServers?
           </div>
 
           <div className="hidden items-center gap-1 lg:flex">
-            {nav.map((n) => {
-              const active = isActive(path, n.href);
-              return (
-                <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
-                  className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                    active ? "bg-brand/10 text-brand-600 dark:text-brand-300" : "text-slate-600 hover:bg-azure/5 hover:text-azure-600 dark:text-zinc-400 dark:hover:text-azure"}`}>
-                  {n.label}
-                </Link>
-              );
-            })}
+            {sell.map((n) => (
+              <Link key={n.href} href={n.href} aria-current={current(n.href)} className={`px-3.5 py-2 ${linkClass(n.href)}`}>
+                {n.label}
+              </Link>
+            ))}
           </div>
 
           <div className="flex items-center gap-3">
-            <a href="#newsletter" className="hidden text-xs font-medium text-slate-500 transition-colors hover:text-azure-600 xl:block dark:text-zinc-400 dark:hover:text-azure">
-              Weekly report
-            </a>
             <a href={LINKS.calendly} target="_blank" rel="noopener noreferrer"
                className="hidden rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-brand-600 hover:shadow-md hover:shadow-brand/30 md:inline-block">
               Book a Strategy Call
@@ -88,9 +90,9 @@ export default function SiteHeader({ showGpuServers = false }: { showGpuServers?
       {open && (
         <div className="border-t border-slate-100 bg-white shadow-lg lg:hidden dark:border-zinc-800 dark:bg-zinc-950">
           <div className="space-y-1 px-4 py-4">
-            {nav.map((n) => (
-              <Link key={n.href} href={n.href} onClick={() => setOpen(false)}
-                className="block rounded-xl px-3 py-2.5 font-medium text-slate-700 transition-colors hover:bg-azure/5 hover:text-azure-600 dark:text-zinc-300">
+            {[...sell, ...TOOLS].map((n, i) => (
+              <Link key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={current(n.href)}
+                className={`block px-3 py-2.5 ${linkClass(n.href)} ${i === sell.length ? "border-t border-slate-100 dark:border-zinc-800" : ""}`}>
                 {n.label}
               </Link>
             ))}
@@ -100,5 +102,18 @@ export default function SiteHeader({ showGpuServers = false }: { showGpuServers?
         </div>
       )}
     </header>
+
+    {/* Desktop sidebar; below lg these links are in the menu above. layout.tsx leaves room with lg:pl-44. */}
+    <nav aria-label="Tools" className="fixed bottom-0 left-0 top-16 z-40 hidden w-44 flex-col gap-1 overflow-y-auto border-r border-slate-100 bg-white p-3 lg:flex dark:border-zinc-800 dark:bg-zinc-950">
+      {TOOLS.map((n) => (
+        <Link key={n.href} href={n.href} aria-current={current(n.href)} className={`px-3 py-2 ${linkClass(n.href)}`}>
+          {n.label}
+        </Link>
+      ))}
+      <a href="#newsletter" className="mt-auto px-3 py-2 text-xs font-medium text-slate-500 hover:text-azure-600 dark:text-zinc-400 dark:hover:text-azure">
+        Weekly report
+      </a>
+    </nav>
+    </>
   );
 }
