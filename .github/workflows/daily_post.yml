@@ -27,6 +27,20 @@ jobs:
 
       - run: pip install matplotlib
 
+      # The post images are drawn by charts/ (Chart.js in the runner's Chrome). If any of this fails the
+      # matplotlib images are used instead, and the carousel step prints a warning.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: charts/package-lock.json
+
+      - name: Install the chart renderer
+        continue-on-error: true
+        run: |
+          npm ci --prefix charts
+          google-chrome --version
+
       - name: Build chart and thread
         run: |
           set -euo pipefail
@@ -37,7 +51,7 @@ jobs:
       # Optional extra: if this fails, latest.json is unchanged and the weekly thread is posted as before.
       - name: Build the image carousel
         continue-on-error: true
-        run: PYTHONPATH=src python -m gpuprice.daily_themes --input "${SITE}/data/trends/daily.json" --latest daily/latest.json
+        run: PYTHONPATH=src python -m gpuprice.daily_themes --input "${SITE}/data/trends/daily.json" --latest daily/latest.json --renderer auto
 
       - name: Publish to the weekly-charts branch
         run: |

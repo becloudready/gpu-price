@@ -1,0 +1,10 @@
+{
+  "name": "gpuprice-charts",
+  "private": true,
+  "description": "Renders the daily post images (Chart.js + web fonts) in headless Chrome. Called by gpuprice.daily_themes.",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/inter": "5.2.5",
+    "chart.js": "4.4.9"
+  }
+}

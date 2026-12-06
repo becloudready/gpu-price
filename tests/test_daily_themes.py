@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from test_daily_post import DAYS, daily_data, market, series
 
 from gpuprice import daily_post as dp
@@ -90,3 +92,33 @@ def test_posts_invite_suppliers_and_fit_the_limits(tmp_path):
         assert len(thread[-1]) <= 280 and "https://gpuprice.becloudready.com/list-your-gpus?utm_source=x" in thread[-1]
         assert any(th.CAVEAT in t for t in thread)
         assert "Selling GPU inventory?" in res["linkedin_text"] and "/list-your-gpus?utm_source=linkedin" in res["linkedin_text"]
+
+
+def test_every_slide_has_a_spec_for_the_node_renderer():
+    data = rich()
+    a = dp.analyse(data)
+    for chip in th.CHIPS:
+        slides = th.slides_for(a, data, chip)
+        assert [s["spec"]["kind"] for s in slides] == ["bars", "bars", "month", "trend"]
+        for s in slides:
+            spec = s["spec"]
+            assert spec["title"] and spec["sub"] and spec["footer"].startswith("Published prices, ")
+            assert all(x in " ".join(spec["title"]) for x in spec["accents"])
+            assert all(b["text"].startswith("$") and b["tone"] in ("low", "mid", "high") for b in spec.get("bars", []))
+        assert all(len(x["points"]) > 1 for x in slides[-1]["spec"]["series"])
+
+
+def test_falls_back_to_matplotlib_when_node_fails(tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+
+    ok = th.build(rich(), "H100", TODAY, tmp_path / "a")
+    monkeypatch.setattr(shutil, "which", lambda _: "/usr/bin/node")
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 5, "", "render failed"))
+    res = th.build(rich(), "H100", TODAY, tmp_path / "b", renderer="auto")
+    assert res["ok"] and res["renderer"] == "matplotlib"
+    assert [p.name for p in sorted((tmp_path / "b").glob("*.png"))] == [p.name for p in sorted((tmp_path / "a").glob("*.png"))]
+    assert (tmp_path / "b" / res["pdf"]).stat().st_size > 1000
+    with pytest.raises(RuntimeError):
+        th.build(rich(), "H100", TODAY, tmp_path / "c", renderer="node")
+    assert ok["renderer"] == "matplotlib"
