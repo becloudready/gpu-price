@@ -253,6 +253,18 @@ def check_slides(slides: list[dict]) -> str | None:
     return None
 
 
+# Written for suppliers, the people we want leads from; the rest of the post is what buyers read.
+SELLER_X = "Selling GPU inventory? List idle GPU capacity, bare metal or GPU servers:"
+SELLER_LINKEDIN = ("Selling GPU inventory? If you have idle GPU capacity, bare metal GPU clusters or GPU servers to sell "
+                   "or rent out, list them with us. We review every supplier before anything is published:")
+HASHTAGS = "#GPUCloud #BareMetal #GPUServers"
+
+
+def supplier_link(source: str, chip: str) -> str:
+    return (f"https://gpuprice.becloudready.com/list-your-gpus"
+            f"?utm_source={source}&utm_medium=social&utm_campaign=daily_{chip.lower()}")
+
+
 def build(data: dict, chip: str, today: str, out_dir: Path, end: str | None = None) -> dict:
     a = dp.analyse(data, end)
     reason = dp.sanity(a, today)
@@ -275,14 +287,18 @@ def build(data: dict, chip: str, today: str, out_dir: Path, end: str | None = No
                 pdf.savefig(fig, facecolor=fig.get_facecolor())
                 plt.close(fig)
                 res["slides"].append({"file": name, "narrative": s["narrative"], "alt": s["alt"]})
-        opener = f"What does it cost to rent an {chip}? ({dp.day_label(today)})"
+        opener = f"What does it cost to rent {'an' if chip[0] in 'AH' else 'a'} {chip}? ({dp.day_label(today)})"
         res["linkedin_text"] = "\n\n".join([opener, *(s["narrative"] for s in slides), CAVEAT,
-                                            f"Click through the charts. Live prices:\n{site_link('linkedin', chip)}"])
+                                            f"Click through the charts. Live prices:\n{site_link('linkedin', chip)}",
+                                            f"{SELLER_LINKEDIN}\n{supplier_link('linkedin', chip)}", HASHTAGS])
         # One post per slide, image attached; the opener leads the first and the only link closes the thread.
         thread = [s["narrative"] for s in slides]
         if len(opener) + 2 + len(thread[0]) <= dp.POST_LIMIT:
             thread[0] = f"{opener}\n\n{thread[0]}"
-        res["x_thread"] = thread + [f"{CAVEAT}\n\nLive prices:\n{site_link('x', chip)}"]
+        # The caveat rides with the monthly-cost post so the closing post has room for the supplier link.
+        month_at = next(i for i, s in enumerate(slides) if s["key"] == "month")
+        thread[month_at] = f"{thread[month_at]}\n\n{CAVEAT}"
+        res["x_thread"] = thread + [f"{SELLER_X}\n{supplier_link('x', chip)}\n\nLive prices: gpuprice.becloudready.com"]
     (out_dir / f"{slug}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     return res
 

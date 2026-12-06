@@ -79,3 +79,14 @@ def test_every_chip_writes_slides_pdf_and_text(tmp_path):
 def test_stale_data_draws_nothing(tmp_path):
     res = th.build(rich(), "H100", "2027-01-15", tmp_path)
     assert not res["ok"] and "stale" in res["reason"] and not list(tmp_path.glob("*.png"))
+
+
+def test_posts_invite_suppliers_and_fit_the_limits(tmp_path):
+    for chip, article in (("H100", "an"), ("H200", "an"), ("B200", "a")):
+        res = th.build(rich(), chip, TODAY, tmp_path / chip)
+        thread = res["x_thread"]
+        assert f"rent {article} {chip}?" in thread[0]
+        assert all(len(t) <= 280 and "becloudready" not in t for t in thread[:-1])
+        assert len(thread[-1]) <= 280 and "https://gpuprice.becloudready.com/list-your-gpus?utm_source=x" in thread[-1]
+        assert any(th.CAVEAT in t for t in thread)
+        assert "Selling GPU inventory?" in res["linkedin_text"] and "/list-your-gpus?utm_source=linkedin" in res["linkedin_text"]
