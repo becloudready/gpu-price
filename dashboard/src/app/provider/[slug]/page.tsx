@@ -6,6 +6,9 @@ import { byProviderSlug, loadDataset, providerName, siteUrl, slugify, statsFor, 
 
 export const dynamic = "force-dynamic";
 
+// Only clouds labagent can query. Tracker provider id -> labagent --cloud value.
+const LABAGENT_CLOUD: Record<string, string> = { runpod: "runpod", nebius: "nebius", lambdalabs: "lambda" };
+
 type Params = Promise<{ slug: string }>;
 
 async function load(slug: string) {
@@ -66,6 +69,12 @@ export default async function ProviderPage({ params }: { params: Params }) {
         across all tracked providers.
       </p>
 
+      <aside className="mt-5 rounded-lg border border-brand/30 bg-brand/5 p-4 text-sm">
+        <strong className="text-slate-900 dark:text-zinc-100">Work at {name}?</strong> Send us a correction, or ask about a
+        hands-on workshop for your GPUs.{" "}
+        <Link href="/list-your-gpus" className="font-medium text-azure-600 underline dark:text-azure">Contact us</Link>
+      </aside>
+
       <h2 className="mb-3 mt-8 text-xl font-semibold text-slate-900 dark:text-zinc-100">{name} vs the market, by GPU</h2>
       <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-zinc-800">
         <table className="w-full text-left text-sm">
@@ -96,6 +105,18 @@ export default async function ProviderPage({ params }: { params: Params }) {
 
       <h2 className="mb-3 mt-8 text-xl font-semibold text-slate-900 dark:text-zinc-100">All {name} GPU listings</h2>
       <OfferTable offers={offers} showProvider={false} />
+      {LABAGENT_CLOUD[id] && (
+        <>
+          <h2 className="mb-2 mt-8 text-xl font-semibold text-slate-900 dark:text-zinc-100">Check {name} from your terminal</h2>
+          <p className="mb-2 text-sm">
+            Our open-source tool <a href="https://pypi.org/project/labagent/" className="underline">labagent</a> lists the GPUs
+            your {name} account can rent. It needs your {name} API key and creates nothing.
+          </p>
+          <pre className="overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">
+            <code>{`pip install labagent\nlabagent compute offers --cloud ${LABAGENT_CLOUD[id]} --gpu H100`}</code>
+          </pre>
+        </>
+      )}
       <DataNote generatedAt={ds.generatedAt} />
     </Shell>
   );

@@ -20,6 +20,8 @@ const TOOLS = [
   { label: "GPUs", href: "/gpu" },
 ];
 
+const DEVREL = "external:devrel"; // never matches a path, so the link is never shown as current
+
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
 
 export default function SiteHeader({ showGpuServers = false }: { showGpuServers?: boolean }) {
@@ -58,10 +60,13 @@ export default function SiteHeader({ showGpuServers = false }: { showGpuServers?
 
           <div className="hidden items-center gap-1 lg:flex">
             {sell.map((n) => (
-              <Link key={n.href} href={n.href} aria-current={current(n.href)} className={`px-3.5 py-2 ${linkClass(n.href)}`}>
+              <Link key={n.href} href={n.href} aria-current={current(n.href)} className={`px-3 py-2 ${linkClass(n.href)}`}>
                 {n.label}
               </Link>
             ))}
+            <a href={bcr("/labs")} target="_blank" rel="noopener" className={`whitespace-nowrap px-3 py-2 ${linkClass(DEVREL)}`}>
+              DevRel &amp; Workshops ↗
+            </a>
           </div>
 
           <div className="flex items-center gap-3">
@@ -96,6 +101,9 @@ export default function SiteHeader({ showGpuServers = false }: { showGpuServers?
                 {n.label}
               </Link>
             ))}
+            <a href={bcr("/labs")} target="_blank" rel="noopener" className={`block px-3 py-2.5 ${linkClass(DEVREL)}`}>
+              DevRel &amp; Workshops ↗
+            </a>
             <a href={LINKS.calendly} target="_blank" rel="noopener noreferrer"
                className="mt-2 block rounded-xl bg-brand px-3 py-2.5 text-center font-medium text-white">Book a Strategy Call</a>
           </div>
