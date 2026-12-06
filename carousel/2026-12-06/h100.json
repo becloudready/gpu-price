@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-06",
+  "data_date": "2026-12-05",
+  "chip": "H100",
+  "ok": true,
+  "reason": null,
+  "slides": [
+    {
+      "file": "2026-12-06-h100-1-range.png",
+      "narrative": "Renting one H100 costs $2.50 an hour at Koyeb and $10.00 at Oracle. Typical across 25 companies: $3.49.",
+      "alt": "Three bars: cheapest $2.50, typical $3.49, most expensive $10.00 per hour for one H100."
+    },
+    {
+      "file": "2026-12-06-h100-2-big-names.png",
+      "narrative": "Big-name clouds (Google Cloud, AWS, Oracle) typically charge $6.88 an hour for one H100. Other GPU clouds: $3.34.",
+      "alt": "Two bars: other GPU clouds $3.34, big-name clouds $6.88."
+    },
+    {
+      "file": "2026-12-06-h100-3-month.png",
+      "narrative": "Run one H100 all month: about $1,800 at the cheapest, $7,300 at the most expensive. List prices, before any discount.",
+      "alt": "Monthly cost of one H100: $1,800 against $7,300."
+    }
+  ],
+  "pdf": "2026-12-06-h100.pdf",
+  "linkedin_text": "What does it cost to rent an H100? (Dec 6)\n\nRenting one H100 costs $2.50 an hour at Koyeb and $10.00 at Oracle. Typical across 25 companies: $3.49.\n\nBig-name clouds (Google Cloud, AWS, Oracle) typically charge $6.88 an hour for one H100. Other GPU clouds: $3.34.\n\nRun one H100 all month: about $1,800 at the cheapest, $7,300 at the most expensive. List prices, before any discount.\n\nPublished list prices. Networking, storage, support and minimum order differ between companies.\n\nClick through the charts. Live prices:\nhttps://gpuprice.becloudready.com/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_h100\n\nSelling GPU inventory? If you have idle GPU capacity, bare metal GPU clusters or GPU servers to sell or rent out, list them with us. We review every supplier before anything is published:\nhttps://gpuprice.becloudready.com/list-your-gpus?utm_source=linkedin&utm_medium=social&utm_campaign=daily_h100\n\n#GPUCloud #BareMetal #GPUServers",
+  "x_thread": [
+    "What does it cost to rent an H100? (Dec 6)\n\nRenting one H100 costs $2.50 an hour at Koyeb and $10.00 at Oracle. Typical across 25 companies: $3.49.",
+    "Big-name clouds (Google Cloud, AWS, Oracle) typically charge $6.88 an hour for one H100. Other GPU clouds: $3.34.",
+    "Run one H100 all month: about $1,800 at the cheapest, $7,300 at the most expensive. List prices, before any discount.\n\nPublished list prices. Networking, storage, support and minimum order differ between companies.",
+    "Selling GPU inventory? List idle GPU capacity, bare metal or GPU servers:\nhttps://gpuprice.becloudready.com/list-your-gpus?utm_source=x&utm_medium=social&utm_campaign=daily_h100\n\nLive prices: gpuprice.becloudready.com"
+  ]
+}
