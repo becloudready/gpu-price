@@ -1,0 +1,43 @@
+name: Chart renderer
+
+# Renders one real set with charts/ on a GitHub runner and uploads the images. Publishes nothing.
+on:
+  pull_request:
+    paths: ["charts/**", "src/gpuprice/daily_themes.py", ".github/workflows/charts.yml", ".github/workflows/daily_post.yml"]
+  workflow_dispatch: {}
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://gpuprice.becloudready.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install matplotlib
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: charts/package-lock.json
+      - run: npm ci --prefix charts
+      - run: google-chrome --version
+      - name: Render a set (fails if the Node renderer does not work)
+        run: |
+          PYTHONPATH=src python -m gpuprice.daily_themes --input "${SITE}/data/trends/daily.json" \
+            --out-dir out --chip H100 --date "$(date -u +%Y-%m-%d)" --renderer node
+          python - <<'PY'
+          import json, struct, glob
+          res = json.load(open("out/h100.json"))
+          assert res["ok"] and res["renderer"] == "node", res
+          for f in glob.glob("out/*.png"):
+              w, h = struct.unpack(">II", open(f, "rb").read()[16:24])
+              assert (w, h) == (1080, 1350), (f, w, h)
+          print("ok", len(res["slides"]), "slides")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rendered-slides
+          path: out/*.png

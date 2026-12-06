@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -191,7 +192,13 @@ def slides_for(a: dict, data: dict, chip: str, with_trend: bool = True) -> list[
                         (f"Most expensive\n{dear}", high, dp.ORANGE)])
         return fig
 
+    foot = f"Published prices, {date.fromisoformat(end):%b} {date.fromisoformat(end).day}"
     slides = [{"key": "range", "draw": draw_range,
+               "spec": {"kind": "bars", "title": [f"Renting one {chip}:", f"{dp.money(low)} to {dp.money(high)} an hour"],
+                        "accents": [chip], "sub": [f"The same AI chip, priced by {f['n']} companies"], "footer": foot,
+                        "bars": [{"label": ["Cheapest", cheap], "value": low, "text": dp.money(low), "tone": "low"},
+                                 {"label": ["Typical"], "value": f["typical"], "text": dp.money(f["typical"]), "tone": "mid"},
+                                 {"label": ["Most expensive", dear], "value": high, "text": dp.money(high), "tone": "high"}]},
                "narrative": f"Renting one {chip} costs {dp.money(low)} an hour at {cheap} and {dp.money(high)} at "
                             f"{dear}. Typical across {f['n']} companies: {dp.money(f['typical'])}.",
                "alt": f"Three bars: cheapest {dp.money(low)}, typical {dp.money(f['typical'])}, most expensive "
@@ -209,6 +216,10 @@ def slides_for(a: dict, data: dict, chip: str, with_trend: bool = True) -> list[
             return fig
 
         slides.append({"key": "big-names", "draw": draw_big,
+                       "spec": {"kind": "bars", "title": ["Big-name clouds charge", words], "accents": [words],
+                                "sub": [f"Typical price to rent one {chip} for an hour", f"Big names here: {names}"], "footer": foot,
+                                "bars": [{"label": ["Other", "GPU clouds"], "value": other, "text": dp.money(other), "tone": "low"},
+                                         {"label": ["Big-name", "clouds"], "value": big, "text": dp.money(big), "tone": "high"}]},
                        "narrative": f"Big-name clouds ({names}) typically charge {dp.money(big)} an hour for one {chip}. "
                                     f"Other GPU clouds: {dp.money(other)}.",
                        "alt": f"Two bars: other GPU clouds {dp.money(other)}, big-name clouds {dp.money(big)}."})
@@ -224,6 +235,11 @@ def slides_for(a: dict, data: dict, chip: str, with_trend: bool = True) -> list[
         return fig
 
     slides.append({"key": "month", "draw": draw_month,
+                   "spec": {"kind": "month", "title": [f"One {chip}, rented", "all month"], "accents": [chip],
+                            "sub": [f"Same chip, running day and night ({HOURS} hours)"], "footer": foot,
+                            "items": [{"label": f"Cheapest: {cheap}", "text": month(low), "tone": "low"},
+                                      {"label": f"Most expensive: {dear}", "text": month(high), "tone": "high"}],
+                            "diff": f"Difference: about {month(high - low)} a month, per chip"},
                    "narrative": f"Run one {chip} all month: about {month(low)} at the cheapest, {month(high)} at the most "
                                 "expensive. List prices, before any discount.",
                    "alt": f"Monthly cost of one {chip}: {month(low)} against {month(high)}."})
@@ -231,7 +247,16 @@ def slides_for(a: dict, data: dict, chip: str, with_trend: bool = True) -> list[
     series = trend_series(data, end) if with_trend else []
     if len(series) >= 2:
         summary = ", ".join(f"{s['chip'].split()[0]} {change_word(s['pct'])}" for s in series)
+        head = trend_headline(series).split("\n")
+        moved = [s for s in series if abs(s["pct"]) >= 1]
+        accents = [moved[0]["chip"].split()[0], change_word(moved[0]["pct"])] if len(moved) == 1 else [head[1]]
+        first = date.fromisoformat(min(s["points"][0][0] for s in series))
+        weeks = round((date.fromisoformat(end) - first).days / 7)
         slides.append({"key": "trend", "draw": lambda: draw_trend(series, end),
+                       "spec": {"kind": "trend", "title": head, "accents": accents, "footer": foot,
+                                "sub": [f"Typical rental price, last {weeks} weeks", "Higher line = costs more"],
+                                "series": [{"name": s["chip"].split()[0], "label": change_word(s["pct"]),
+                                            "points": [[d, v] for d, v in s["points"]]} for s in series]},
                        "narrative": f"How rental prices moved over recent weeks: {summary}. Compares only companies "
                                     "listed for the whole period.",
                        "alt": f"Line chart of typical rental prices: {summary}."})
@@ -265,7 +290,47 @@ def supplier_link(source: str, chip: str) -> str:
             f"?utm_source={source}&utm_medium=social&utm_campaign=daily_{chip.lower()}")
 
 
-def build(data: dict, chip: str, today: str, out_dir: Path, end: str | None = None) -> dict:
+CHARTS_DIR = Path(__file__).resolve().parents[2] / "charts"
+
+
+def render_with_node(slides: list[dict], out_dir: Path, res: dict) -> bool:
+    """Redraw the slide images with charts/render.mjs (Chart.js in headless Chrome) over the matplotlib ones, and
+    rebuild the PDF from them. Any failure leaves the matplotlib images and PDF exactly as they were."""
+    import shutil
+    import subprocess
+    import tempfile
+
+    if not (CHARTS_DIR / "render.mjs").exists() or not shutil.which("node"):
+        print("node renderer unavailable: using the matplotlib charts")
+        return False
+    with tempfile.TemporaryDirectory() as tmp:
+        spec = Path(tmp) / "spec.json"
+        names = [e["file"] for e in res["slides"]]
+        spec.write_text(json.dumps({"slides": [{"file": n, **s["spec"]} for n, s in zip(names, slides)]}), encoding="utf-8")
+        run = subprocess.run(["node", str(CHARTS_DIR / "render.mjs"), str(spec), tmp + "/img"],
+                             capture_output=True, text=True, timeout=600)
+        if run.returncode != 0:
+            msg = f"node renderer failed (exit {run.returncode}): {(run.stderr or run.stdout).strip()[-400:]}"
+            print(f"::warning::{msg}" if os.environ.get("GITHUB_ACTIONS") else msg)
+            return False
+        plt = _plt()
+        from matplotlib.backends.backend_pdf import PdfPages
+
+        with PdfPages(Path(tmp) / "set.pdf") as pdf:
+            for n in names:
+                fig = plt.figure(figsize=(8, 10), dpi=135)
+                ax = fig.add_axes((0, 0, 1, 1))
+                ax.axis("off")
+                ax.imshow(plt.imread(Path(tmp) / "img" / n), aspect="auto")
+                pdf.savefig(fig)
+                plt.close(fig)
+        for n in names:
+            shutil.copyfile(Path(tmp) / "img" / n, out_dir / n)
+        shutil.copyfile(Path(tmp) / "set.pdf", out_dir / res["pdf"])
+    return True
+
+
+def build(data: dict, chip: str, today: str, out_dir: Path, end: str | None = None, renderer: str = "matplotlib") -> dict:
     a = dp.analyse(data, end)
     reason = dp.sanity(a, today)
     slides = [] if reason else slides_for(a, data, chip, date.fromisoformat(today).weekday() in TREND_WEEKDAYS)
@@ -274,6 +339,7 @@ def build(data: dict, chip: str, today: str, out_dir: Path, end: str | None = No
            "slides": [], "pdf": None, "linkedin_text": None, "x_thread": None}
     out_dir.mkdir(parents=True, exist_ok=True)
     slug = chip.lower()
+    res["renderer"] = None
     if reason is None:
         plt = _plt()
         from matplotlib.backends.backend_pdf import PdfPages
@@ -287,6 +353,11 @@ def build(data: dict, chip: str, today: str, out_dir: Path, end: str | None = No
                 pdf.savefig(fig, facecolor=fig.get_facecolor())
                 plt.close(fig)
                 res["slides"].append({"file": name, "narrative": s["narrative"], "alt": s["alt"]})
+        res["renderer"] = "matplotlib"
+        if renderer in ("node", "auto") and render_with_node(slides, out_dir, res):
+            res["renderer"] = "node"
+        elif renderer == "node":
+            raise RuntimeError("node renderer requested but it failed")
         opener = f"What does it cost to rent {'an' if chip[0] in 'AH' else 'a'} {chip}? ({dp.day_label(today)})"
         res["linkedin_text"] = "\n\n".join([opener, *(s["narrative"] for s in slides), CAVEAT,
                                             f"Click through the charts. Live prices:\n{site_link('linkedin', chip)}",
@@ -303,7 +374,7 @@ def build(data: dict, chip: str, today: str, out_dir: Path, end: str | None = No
     return res
 
 
-def attach(latest: Path, data: dict, public_base: str) -> str:
+def attach(latest: Path, data: dict, public_base: str, renderer: str = "matplotlib") -> str:
     """Add today's set to daily_post's latest.json. Returns what happened, for the log."""
     res = json.loads(latest.read_text(encoding="utf-8"))
     res["carousel"] = None
@@ -314,7 +385,7 @@ def attach(latest: Path, data: dict, public_base: str) -> str:
         note = "no carousel: market moved today, post the weekly thread"
         if chip != "weekly":
             folder = f"carousel/{today}"
-            made = build(data, chip, today, latest.parent / folder, res["data_date"])
+            made = build(data, chip, today, latest.parent / folder, res["data_date"], renderer)
             note = f"no carousel: {made['reason']}"
             if made["ok"]:
                 base = f"{public_base.rstrip('/')}/{folder}"
@@ -325,7 +396,7 @@ def attach(latest: Path, data: dict, public_base: str) -> str:
                     "thumbnail_url": slides[0]["image_url"], "linkedin_text": made["linkedin_text"],
                     "x_thread": made["x_thread"],  # post i carries slides[i]; the last post is text only
                 }
-                note = f"carousel: {chip}, {len(slides)} slides"
+                note = f"carousel: {chip}, {len(slides)} slides, drawn with {made['renderer']}"
     latest.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     return note
 
@@ -337,18 +408,20 @@ def main() -> int:
     ap.add_argument("--date", default=datetime.now(timezone.utc).strftime("%Y-%m-%d"))
     ap.add_argument("--end", help="last data day, default the latest in the data")
     ap.add_argument("--chip", choices=CHIPS)
+    ap.add_argument("--renderer", choices=["matplotlib", "node", "auto"], default="auto",
+                    help="node = Chart.js in headless Chrome (charts/); auto falls back to matplotlib if that fails")
     ap.add_argument("--latest", help="add today's set to this latest.json from daily_post")
     ap.add_argument("--public-base", default=dp.DEFAULT_PUBLIC_BASE)
     args = ap.parse_args()
     data = dp.load(args.input)
     if args.latest:
-        print(attach(Path(args.latest), data, args.public_base))
+        print(attach(Path(args.latest), data, args.public_base, args.renderer))
         return 0
     chip = args.chip or pick_chip(data, args.date, args.end)
     if chip == "weekly":
         print("market moved today: use the weekly thread (gpuprice.daily_post)")
         return 0
-    res = build(data, chip, args.date, Path(args.out_dir), args.end)
+    res = build(data, chip, args.date, Path(args.out_dir), args.end, args.renderer)
     print(f"ok    {chip}: {len(res['slides'])} slides" if res["ok"] else f"FAIL  {chip}: {res['reason']}")
     return 0
 

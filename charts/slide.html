@@ -1,0 +1,93 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;font-weight:500;src:url(node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1350px;font-family:Inter,sans-serif;color:#fff;overflow:hidden;position:relative;
+ background:radial-gradient(1100px 800px at 85% -10%,#3b1d8f55,transparent 60%),radial-gradient(900px 700px at -10% 110%,#0ea5e944,transparent 60%),#0a0f24}
+h1{position:absolute;left:72px;top:72px;font-size:78px;line-height:1.05;font-weight:800;letter-spacing:-2px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#22d3ee,#a78bfa);-webkit-background-clip:text;color:transparent}
+.sub{position:absolute;left:72px;top:262px;font-size:32px;color:#94a3b8;font-weight:500;line-height:1.4}
+canvas{position:absolute;left:40px;top:400px}
+.foot{position:absolute;left:72px;right:72px;bottom:56px;display:flex;justify-content:space-between;font-size:28px;color:#64748b;font-weight:500}
+.foot b{color:#fb7185;font-weight:800}
+.big{position:absolute;left:72px;right:72px;top:400px;text-align:center}
+.big .l{font-size:36px;color:#cbd5e1;font-weight:500;margin-top:20px}
+.big .n{font-size:196px;font-weight:800;letter-spacing:-6px;line-height:1.1}
+.low{background:linear-gradient(90deg,#22d3ee,#3b82f6);-webkit-background-clip:text;color:transparent}
+.high{background:linear-gradient(90deg,#fb7185,#fb923c);-webkit-background-clip:text;color:transparent}
+.diff{margin:46px auto 0;display:inline-block;padding:20px 38px;border-radius:999px;font-size:36px;font-weight:800;background:#ffffff14;border:1px solid #ffffff26}
+</style>
+<body>
+<script src="node_modules/chart.js/dist/chart.umd.js"></script>
+<script>/*SLIDE*/</script>
+<script>
+const S = window.SLIDE;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// Escape every line, then wrap the first occurrence of each accent phrase.
+const rich = (lines, accents = []) => lines.map((line) => {
+  let h = esc(line);
+  for (const a of accents) { const e = esc(a), i = h.indexOf(e); if (i >= 0) h = h.slice(0, i) + "<em>" + e + "</em>" + h.slice(i + e.length); }
+  return h;
+}).join("<br>");
+const TONE = { low: ["#22d3ee", "#2563eb"], mid: ["#a78bfa", "#5b21b6"], high: ["#fb7185", "#f97316"] };
+const CHIP = { B200: ["#ff4d8d", "#ff9a5c"], H200: ["#ffb020", "#ffe066"], H100: ["#22d3ee", "#60a5fa"], A100: ["#8b5cf6", "#d946ef"] };
+const FALLBACK = ["#94a3b8", "#cbd5e1"];
+Chart.defaults.font.family = "Inter"; Chart.defaults.animation = false; Chart.defaults.devicePixelRatio = 1;
+
+const frame = () => document.body.insertAdjacentHTML("beforeend",
+  `<h1>${rich(S.title, S.accents)}</h1><div class="sub">${S.sub.map(esc).join("<br>")}</div>` +
+  `<div class="foot"><b>gpuprice.becloudready.com</b><span>${esc(S.footer)}</span></div>`);
+const canvas = (h) => { const cv = document.createElement("canvas"); cv.width = 1000; cv.height = h; document.body.append(cv); return [cv, cv.getContext("2d")]; };
+
+function bars() {
+  const [, c] = canvas(760);
+  const fill = (tone) => { const g = c.createLinearGradient(0, 0, 0, 700); g.addColorStop(0, TONE[tone][0]); g.addColorStop(1, TONE[tone][1]); return g; };
+  new Chart(c, {
+    type: "bar",
+    data: { labels: S.bars.map((b) => b.label), datasets: [{ data: S.bars.map((b) => b.value), borderRadius: { topLeft: 28, topRight: 28 }, borderSkipped: false, barPercentage: S.bars.length > 2 ? 0.72 : 0.6, backgroundColor: S.bars.map((b) => fill(b.tone)) }] },
+    options: { layout: { padding: { top: 70 } }, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { y: { display: false, min: 0 }, x: { grid: { display: false }, border: { display: false }, ticks: { color: "#cbd5e1", font: { size: 28, weight: 500 }, padding: 18 } } } },
+    plugins: [{ id: "values", afterDatasetsDraw(ch) {
+      c.save(); c.textAlign = "center"; c.fillStyle = "#fff"; c.font = "800 62px Inter";
+      ch.getDatasetMeta(0).data.forEach((b, i) => { c.shadowColor = TONE[S.bars[i].tone][0]; c.shadowBlur = 24; c.fillText(S.bars[i].text, b.x, b.y - 24); });
+      c.restore(); } }],
+  });
+}
+
+function month() {
+  document.body.insertAdjacentHTML("beforeend", `<div class="big">` +
+    S.items.map((it, i) => `<div class="l" style="${i ? "margin-top:56px" : ""}">${esc(it.label)}</div><div class="n ${it.tone}">${esc(it.text)}</div>`).join("") +
+    `<div class="diff">${esc(S.diff)}</div></div>`);
+}
+
+function trend() {
+  const [, c] = canvas(760);
+  const dates = [...new Set(S.series.flatMap((s) => s.points.map((p) => p[0])))].sort();
+  const pal = (s) => CHIP[s.name] || FALLBACK;
+  new Chart(c, {
+    type: "line",
+    data: { labels: dates, datasets: S.series.map((s) => ({ label: s.name, data: s.points.map((p) => ({ x: p[0], y: p[1] })), spanGaps: true, borderWidth: 9, pointRadius: 0, tension: 0.35,
+      borderColor: (ctx) => { const a = ctx.chart.chartArea; if (!a) return pal(s)[0]; const g = c.createLinearGradient(a.left, 0, a.right, 0); g.addColorStop(0, pal(s)[0]); g.addColorStop(1, pal(s)[1]); return g; } })) },
+    options: { layout: { padding: { right: 270, top: 20 } }, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { y: { display: false, min: 0, grace: "8%" }, x: { display: false } } },
+    plugins: [{ id: "glow", beforeDatasetsDraw(ch) { ch.ctx.save(); ch.ctx.shadowBlur = 36; ch.ctx.shadowColor = "#ffffff55"; },
+      afterDatasetsDraw(ch) {
+        ch.ctx.restore();
+        S.series.forEach((s, i) => {
+          const p = ch.getDatasetMeta(i).data.at(-1), k = pal(s)[0];
+          c.save(); c.fillStyle = "#0a0f24"; c.strokeStyle = k; c.lineWidth = 7; c.shadowColor = k; c.shadowBlur = 26;
+          c.beginPath(); c.arc(p.x, p.y, 15, 0, 7); c.fill(); c.stroke(); c.shadowBlur = 0;
+          c.fillStyle = k; c.font = "800 44px Inter"; c.fillText(s.name, p.x + 34, p.y - 2);
+          c.fillStyle = "#94a3b8"; c.font = "500 29px Inter"; c.fillText(s.label, p.x + 34, p.y + 34); c.restore();
+        });
+      } }],
+  });
+}
+
+window.addEventListener("error", (e) => console.error("SLIDE_ERROR " + e.message));
+Promise.all([document.fonts.load("800 62px Inter"), document.fonts.load("500 28px Inter")]).then(() => {
+  frame();
+  ({ bars, month, trend }[S.kind] || (() => { throw new Error("unknown slide kind " + S.kind); }))();
+}).catch((e) => console.error("SLIDE_ERROR " + e.message));
+</script>
