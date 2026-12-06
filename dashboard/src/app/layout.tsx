@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
 
   description:
-    "Compare GPU rental prices in real-time across AWS, Azure, GCP, RunPod, Lambda Labs, Nebius, Crusoe and more. Find the cheapest H100, A100, and L40S instances for AI training, ML inference, and GPU-intensive workloads. Updated daily.",
+    "Compare GPU rental prices across AWS, Azure, GCP, RunPod, Lambda Labs, Nebius, Crusoe and more. Find the cheapest H100, A100, and L40S instances for AI training, ML inference, and GPU-intensive workloads. Updated daily.",
 
   keywords: [
     // GPU models
@@ -92,7 +92,7 @@ export const metadata: Metadata = {
     ],
     title: "Cloud GPU Pricing Compared Daily: H100, H200, B200 & A100",
     description:
-      "Real-time GPU rental pricing across AWS, Azure, GCP, RunPod, Lambda Labs, Nebius, Crusoe and more. Find the best GPU prices for AI training, ML inference, and GPU workloads. Updated daily.",
+      "GPU rental pricing across AWS, Azure, GCP, RunPod, Lambda Labs, Nebius, Crusoe and more. Find the best GPU prices for AI training, ML inference, and GPU workloads. Updated daily.",
   },
 
   twitter: {
@@ -102,7 +102,7 @@ export const metadata: Metadata = {
     images: ["/og-image.png"],
     title: "Cloud GPU Pricing Compared Daily: H100, H200, B200",
     description:
-      "Real-time GPU pricing across AWS, RunPod, Lambda Labs and more. Find the cheapest H100, A100 for your AI and ML workloads.",
+      "GPU pricing across AWS, RunPod, Lambda Labs and more. Find the cheapest H100, A100 for your AI and ML workloads.",
   },
 
 };

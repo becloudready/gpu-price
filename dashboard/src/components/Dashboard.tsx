@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DATA_URL, META_URL, ITEMS_PER_PAGE } from "@/lib/constants";
-import { normalizeRow, unique } from "@/lib/utils";
+import { facets, toRows, type InitialTable } from "@/lib/rows";
 import type { GPURaw, GPURow, Meta } from "@/types/gpu";
 import DataTable from "./DataTable";
 import TableSkeleton from "./TableSkeleton";
@@ -19,7 +19,9 @@ function useDebounce<T>(value: T, delay: number): T {
 }
 
 // ─── Dashboard ─────────────────────────────────────────────────────────────────
-export default function Dashboard({ children, beforeTable }: { children?: React.ReactNode; beforeTable?: React.ReactNode }) {
+export default function Dashboard({ children, beforeTable, initial = null }: {
+  children?: React.ReactNode; beforeTable?: React.ReactNode; initial?: InitialTable | null;
+}) {
   const [data, setData] = useState<GPURow[]>([]);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [status, setStatus] = useState<"loading" | "error" | "done">("loading");
@@ -62,17 +64,7 @@ export default function Dashboard({ children, beforeTable }: { children?: React.
       const raw = (await dataRes.value.json()) as GPURaw[];
       if (!Array.isArray(raw)) throw new Error("Unexpected response format");
 
-      const rows = raw
-        .map(normalizeRow)
-        .filter(
-          (r) =>
-            (r.gpu || r.provider) &&
-            r.gpu_count !== null &&
-            r.vram !== null &&
-            r.vcpu !== null &&
-            r.ram !== null
-        );
-      setData(rows);
+      setData(toRows(raw));
 
       if (metaRes.status === "fulfilled" && metaRes.value.ok) {
         setMeta((await metaRes.value.json()) as Meta);
@@ -90,22 +82,11 @@ export default function Dashboard({ children, beforeTable }: { children?: React.
   }, [loadData]);
 
   // ── Derived state ─────────────────────────────────────────────────────────────
-  const providers = useMemo(
-    () => unique(data.map((r) => r.provider).filter(Boolean)).sort(),
-    [data]
-  );
-
-  const gpuTypes = useMemo(
-    () => unique(data.map((r) => r.gpu).filter(Boolean)).sort(),
-    [data]
-  );
-
-  const gpuCounts = useMemo(
-    () =>
-      unique(data.map((r) => (r.gpu_count !== null ? String(r.gpu_count) : "")).filter(Boolean))
-        .sort((a, b) => Number(a) - Number(b)),
-    [data]
-  );
+  const loaded = useMemo(() => facets(data), [data]);
+  // Until the browser has the full data, show what the server rendered.
+  const server = data.length === 0 ? initial : null;
+  const view = server ?? loaded;
+  const { providers, gpuTypes, gpuCounts } = view;
 
   const filtered = useMemo(() => {
     const q = debouncedSearch.toLowerCase().trim();
@@ -177,17 +158,7 @@ export default function Dashboard({ children, beforeTable }: { children?: React.
     setSelectedRows((prev) => prev.filter((r) => !(r.provider === row.provider && r.gpu === row.gpu)));
   };
 
-  // ── Stats ─────────────────────────────────────────────────────────────────────
-  const stats = useMemo(() => {
-    const prices = data
-      .filter((r) => r.price_num !== null)
-      .map((r) => r.price_num as number);
-    const minPrice = prices.length ? Math.min(...prices) : null;
-    return {
-      minPrice,
-      updatedAt: meta?.generated_at_utc ?? meta?.generated_at ?? null,
-    };
-  }, [data, meta]);
+  const updatedAt = server ? server.updatedAt : (meta?.generated_at_utc ?? meta?.generated_at ?? null);
 
   // ── Render ────────────────────────────────────────────────────────────────────
   return (
@@ -197,7 +168,7 @@ export default function Dashboard({ children, beforeTable }: { children?: React.
         <div className="mb-8 text-center">
           <p className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-azure/30 bg-azure/5 px-3 py-1 text-xs font-medium text-azure-700 dark:text-azure">
             <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
-            {status === "done" ? `${data.length.toLocaleString()} listings · ${providers.length} providers · Updated ${stats.updatedAt?.slice(0, 10) ?? "daily"}` : "Updated daily"}
+            {view.total > 0 ? `${view.total.toLocaleString("en-US")} listings · ${providers.length} providers · Updated ${updatedAt?.slice(0, 10) ?? "daily"}` : "Updated daily"}
           </p>
           <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white md:text-5xl">
             Cloud GPU pricing, <span className="text-brand">compared daily</span>
@@ -211,7 +182,7 @@ export default function Dashboard({ children, beforeTable }: { children?: React.
 
         {/* Table */}
         <div className="mt-6">
-          {status === "loading" && <TableSkeleton />}
+          {status === "loading" && !server && <TableSkeleton />}
 
           {status === "error" && (
             <div className="rounded-xl border border-red-300/60 dark:border-red-900/40 bg-red-50 dark:bg-red-950/20 p-10 text-center">
@@ -226,10 +197,10 @@ export default function Dashboard({ children, beforeTable }: { children?: React.
             </div>
           )}
 
-          {status === "done" && (
+          {(status === "done" || server) && (
             <>
               <DataTable
-                rows={paginated}
+                rows={server ? server.rows : paginated}
                 providers={providers}
                 gpuTypes={gpuTypes}
                 gpuCounts={gpuCounts}
@@ -246,9 +217,9 @@ export default function Dashboard({ children, beforeTable }: { children?: React.
                 sortDir={sortDir}
                 onSort={handleSort}
                 page={safePage}
-                totalPages={totalPages}
+                totalPages={server ? Math.max(1, Math.ceil(server.total / ITEMS_PER_PAGE)) : totalPages}
                 onPageChange={setPage}
-                minPrice={stats.minPrice}
+                minPrice={view.minPrice}
                 selectedRows={selectedRows}
                 onSelectRow={handleSelectRow}
               />

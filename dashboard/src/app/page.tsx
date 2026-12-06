@@ -7,7 +7,7 @@ import { LINKS } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CompareLinks, GpuIndex, ProviderLinks } from "@/components/Hub";
-import { loadDataset, type Offer } from "@/lib/pricing";
+import { loadDataset, loadInitialTable, type Offer } from "@/lib/pricing";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gpuprice.becloudready.com";
 const dataUrl = `${siteUrl}/data/latest/all.json`;
@@ -21,7 +21,7 @@ const jsonLd = {
       name: "GPU Cloud Pricing",
       url: siteUrl,
       description:
-        "Compare GPU rental prices across neo cloud providers in real-time. Updated daily.",
+        "Compare GPU rental prices across neo cloud providers. Updated daily.",
       potentialAction: {
         "@type": "SearchAction",
         target: { "@type": "EntryPoint", urlTemplate: `${siteUrl}/?q={search_term_string}` },
@@ -34,7 +34,7 @@ const jsonLd = {
       name: "GPU Cloud Pricing Comparison Tool",
       url: siteUrl,
       description:
-        "A real-time comparison tool for GPU cloud rental pricing across AWS, Azure, GCP, Oracle, RunPod, Lambda Labs, Nebius, Crusoe and other neo cloud providers.",
+        "A daily-updated comparison tool for GPU cloud rental pricing across AWS, Azure, GCP, Oracle, RunPod, Lambda Labs, Nebius, Crusoe and other neo cloud providers.",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Web",
       isAccessibleForFree: true,
@@ -44,7 +44,7 @@ const jsonLd = {
         priceCurrency: "USD",
       },
       featureList: [
-        "Real-time GPU pricing from 10+ cloud providers",
+        "GPU pricing from 30+ cloud providers",
         "Compare H100, A100, L40S, H200, B200 pricing",
         "60-day historical price charts per GPU SKU",
         "Filter by cloud provider, GPU type, and GPU count",
@@ -90,7 +90,15 @@ const jsonLd = {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+const TITLE = "GPU Cloud Price Comparison: H100, H200, B200";
+const DESCRIPTION =
+  "Compare on-demand GPU rental prices per hour across neoclouds and hyperscalers, updated daily. Estimate workload cost or list your GPU capacity.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+};
 
 export default async function Home() {
   let offers: Offer[] = [];
@@ -99,6 +107,7 @@ export default async function Home() {
   } catch {
     // dashboard still works client-side; the crawlable section is just omitted
   }
+  const initial = await loadInitialTable().catch(() => null);
   const faq = buildFaq(offers);
   const ld = {
     ...jsonLd,
@@ -128,6 +137,7 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
       />
       <Dashboard
+        initial={initial}
         beforeTable={
           <>
             {offers.length > 0 && <PopularClouds offers={offers} />}

@@ -6,6 +6,7 @@ import { providerName, usd } from "@/lib/names";
 
 export { providerName, usd };
 import { normalizeRow } from "@/lib/utils";
+import { initialTable, type InitialTable } from "@/lib/rows";
 import type { GPURaw, Meta } from "@/types/gpu";
 
 export interface Offer {
@@ -104,6 +105,17 @@ export async function loadDataset(): Promise<Dataset> {
     generatedAt = meta.generated_at_utc ?? meta.generated_at ?? null;
   }
   return { offers, generatedAt };
+}
+
+/** First page of the home table, rendered on the server. */
+export async function loadInitialTable(): Promise<InitialTable | null> {
+  const [dataText, metaText] = await Promise.all([
+    readLake("latest/all.json"),
+    readLake("latest/meta.json").catch(() => null),
+  ]);
+  if (!dataText) return null;
+  const meta = metaText ? (JSON.parse(metaText) as Meta) : null;
+  return initialTable(JSON.parse(dataText) as GPURaw[], meta?.generated_at_utc ?? meta?.generated_at ?? null);
 }
 
 export interface Stats {
