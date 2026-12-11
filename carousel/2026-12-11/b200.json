@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-11",
+  "data_date": "2026-12-11",
+  "chip": "B200",
+  "ok": true,
+  "reason": null,
+  "slides": [
+    {
+      "file": "2026-12-11-b200-1-range.png",
+      "narrative": "Renting one B200 costs $4.51 an hour at Excess Supply and $14.38 at CoreWeave. Typical across 12 companies: $9.14.",
+      "alt": "Three bars: cheapest $4.51, typical $9.14, most expensive $14.38 per hour for one B200."
+    },
+    {
+      "file": "2026-12-11-b200-2-big-names.png",
+      "narrative": "Big-name clouds (Google Cloud, Oracle, AWS) typically charge $14.00 an hour for one B200. Other GPU clouds: $8.97.",
+      "alt": "Two bars: other GPU clouds $8.97, big-name clouds $14.00."
+    },
+    {
+      "file": "2026-12-11-b200-3-month.png",
+      "narrative": "Run one B200 all month: about $3,300 at the cheapest, $10,500 at the most expensive. List prices, before any discount.",
+      "alt": "Monthly cost of one B200: $3,300 against $10,500."
+    },
+    {
+      "file": "2026-12-11-b200-4-trend.png",
+      "narrative": "How rental prices moved over recent weeks: B200 no change, H200 no change, H100 up 6%, A100 up 7%. Compares only companies listed for the whole period.",
+      "alt": "Line chart of typical rental prices: B200 no change, H200 no change, H100 up 6%, A100 up 7%."
+    }
+  ],
+  "pdf": "2026-12-11-b200.pdf",
+  "linkedin_text": "What does it cost to rent a B200? (Dec 11)\n\nRenting one B200 costs $4.51 an hour at Excess Supply and $14.38 at CoreWeave. Typical across 12 companies: $9.14.\n\nBig-name clouds (Google Cloud, Oracle, AWS) typically charge $14.00 an hour for one B200. Other GPU clouds: $8.97.\n\nRun one B200 all month: about $3,300 at the cheapest, $10,500 at the most expensive. List prices, before any discount.\n\nHow rental prices moved over recent weeks: B200 no change, H200 no change, H100 up 6%, A100 up 7%. Compares only companies listed for the whole period.\n\nPublished list prices. Networking, storage, support and minimum order differ between companies.\n\nClick through the charts. Live prices:\nhttps://gpuprice.becloudready.com/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_b200\n\nSelling GPU inventory? If you have idle GPU capacity, bare metal GPU clusters or GPU servers to sell or rent out, list them with us. We review every supplier before anything is published:\nhttps://gpuprice.becloudready.com/list-your-gpus?utm_source=linkedin&utm_medium=social&utm_campaign=daily_b200\n\n#GPUCloud #BareMetal #GPUServers",
+  "x_thread": [
+    "What does it cost to rent a B200? (Dec 11)\n\nRenting one B200 costs $4.51 an hour at Excess Supply and $14.38 at CoreWeave. Typical across 12 companies: $9.14.",
+    "Big-name clouds (Google Cloud, Oracle, AWS) typically charge $14.00 an hour for one B200. Other GPU clouds: $8.97.",
+    "Run one B200 all month: about $3,300 at the cheapest, $10,500 at the most expensive. List prices, before any discount.\n\nPublished list prices. Networking, storage, support and minimum order differ between companies.",
+    "How rental prices moved over recent weeks: B200 no change, H200 no change, H100 up 6%, A100 up 7%. Compares only companies listed for the whole period.",
+    "Selling GPU inventory? List idle GPU capacity, bare metal or GPU servers:\nhttps://gpuprice.becloudready.com/list-your-gpus?utm_source=x&utm_medium=social&utm_campaign=daily_b200\n\nLive prices: gpuprice.becloudready.com"
+  ],
+  "renderer": "node"
+}
