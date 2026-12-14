@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import NewsletterForm from "@/components/NewsletterForm";
+import VisitorCounter from "@/components/VisitorCounter";
 import { DISCLAIMER, LINKS, bcr } from "@/lib/site";
 
 const col = "mb-4 text-sm font-semibold uppercase tracking-wider text-white";
@@ -80,6 +81,7 @@ export default function SiteFooter() {
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-300">Data disclaimer</p>
           <p className="mt-2 text-xs leading-relaxed text-slate-400">{DISCLAIMER}</p>
           <p className="mt-4 text-xs text-slate-500">© {new Date().getFullYear()} beCloudReady. All rights reserved.</p>
+          <VisitorCounter />
         </div>
       </div>
     </footer>
