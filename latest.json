@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-14",
-  "data_date": "2026-12-14",
-  "window_start": "2026-12-07",
+  "date": "2026-12-15",
+  "data_date": "2026-12-15",
+  "window_start": "2026-12-08",
   "ok": true,
   "reason": null,
   "gpus": [
     {
       "gpu": "A100 80GB",
-      "cheapest": 1.0,
+      "cheapest": 0.9,
       "provider": "Lium",
       "median": 2.05,
       "median_change_pct": 0.0,
@@ -23,18 +23,18 @@
     },
     {
       "gpu": "B300",
-      "cheapest": 7.4,
-      "provider": "Lium",
-      "median": 12.15,
-      "median_change_pct": 15.77,
-      "providers": 12
+      "cheapest": 7.49,
+      "provider": "Civo",
+      "median": 12.81,
+      "median_change_pct": 11.49,
+      "providers": 11
     },
     {
       "gpu": "H100",
       "cheapest": 1.9,
       "provider": "Lium",
-      "median": 3.38,
-      "median_change_pct": -2.73,
+      "median": 3.48,
+      "median_change_pct": 0.0,
       "providers": 24
     },
     {
@@ -46,20 +46,47 @@
       "providers": 17
     }
   ],
-  "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/2026-12-14.png",
-  "image_alt": "Horizontal bar charts of the cheapest on-demand price per GPU-hour from each provider for H100 (24 providers, median $3.38) and B200 (14 providers, median $9.14), snapshot of Dec 14.",
+  "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/2026-12-15.png",
+  "image_alt": "Horizontal bar charts of the cheapest on-demand price per GPU-hour from each provider for H100 (24 providers, median $3.48) and B200 (14 providers, median $9.14), snapshot of Dec 15.",
   "thread": [
-    "Cloud GPU prices over the past week: H100 down 2.7%, B200 up 1.8% (Dec 14)\n\nBiggest moves:\nRuncrate B300 $8.72 to $12.87 and 9 more GPUs (Dec 13)\nLium A100 80GB $0.80 to $1.00 and 7 more GPUs (Dec 14)\nGoogle Cloud H100 $5.38 to $6.22 and 2 more GPUs (Dec 8)",
-    "H100: the median across 24 providers fell from $3.48 to $3.38 this week, after Runcrate's H100 went from $3.87 to $2.86 on Dec 14 and Google Cloud's H100 went from $5.38 to $6.22 on Dec 8. Cheapest listed: $1.90 (Lium). AWS lists it at $6.88, about twice the median.",
-    "B200: the median across 14 providers rose from $8.98 to $9.14 this week, after Runcrate's B200 went from $8.73 to $9.30 on Dec 14 and Lium's B200 went from $6.10 to $6.50 on Dec 14. Cheapest: $4.51 (Excess Supply). AWS lists it at $14.24, 1.6x the median.",
-    "Runcrate repriced 10 GPUs this week: L40 $0.48 to $1.28, B300 $8.72 to $12.87, A6000 $0.57 to $0.72, H100 $3.87 to $2.86, RTX PRO 6000 $2.14 to $1.71, L40S $0.55 to $0.65, RTX 5090 $0.72 to $0.79, RTX 4090 $0.52 to $0.56, B200 $8.73 to $9.30, H200 $5.13 to $5.01.",
-    "Across 21 providers, the A100 80GB median stayed at $2.05 per GPU-hour. Lium went from $0.80 to $1.00 on Dec 14; Google Cloud went from $3.22 to $3.36 on Dec 8. Cheapest listed: $1.00 (Lium). AWS lists it at $3.43, 1.7x the median.",
-    "A6000: the median across 11 providers rose from $0.57 to $0.69 on Dec 9, when Lium's A6000 went from $0.40 to $0.42. Lowest listed: $0.35 (Thunder Compute).",
-    "H100 prices across 24 providers, with history and a cost calculator:\nhttps://gpuprice.becloudready.com/gpu/h100?utm_source=x&utm_medium=social&utm_campaign=daily_thread\n\nKnow a GPU cloud we do not track? Contributions welcome:\nhttps://github.com/becloudready/gpu-price"
+    "This week in GPU pricing: H100 flat, B200 up 1.8% (Dec 15)\n\nBiggest moves:\nCloudgpu H200 $5.90 to $10.12 and 2 more GPUs (Dec 15)\nGoogle Cloud B200 $11.28 to $14.25 (Dec 15)\nRuncrate B300 $11.30 to $12.87 and 8 more GPUs (Dec 13)",
+    "Across 14 providers, the B200 median rose from $8.98 to $9.14 this week, after Google Cloud's B200 went from $11.28 to $14.25 on Dec 15 and Lium's B200 went from $6.00 to $5.25 on Dec 15. Cheapest: $4.51 (Excess Supply). For comparison, AWS charges $14.24, 1.6x the median.",
+    "H100 median across 24 providers stayed at $3.48 per GPU-hour. Lium went from $2.14 to $1.90 on Dec 14; Runcrate went from $3.87 to $3.98 on Dec 15. Cheapest: $1.90 (Lium). AWS lists it at $6.88, about twice the median.",
+    "Runcrate repriced 9 GPUs this week: L40 $0.48 to $1.28, A6000 $0.57 to $0.76, B300 $11.30 to $12.87, RTX 5090 $0.83 to $0.72, B200 $8.58 to $9.30, RTX 4090 $0.52 to $0.56, L40S $0.55 to $0.58, H200 $5.13 to $4.87, H100 $3.87 to $3.98.",
+    "Across 17 providers, the H200 median stayed at $5.29 per GPU-hour. Cloudgpu went from $5.90 to $10.12 on Dec 15. Best price: $3.00 (Koyeb). AWS lists it at $7.91, 1.5x the median.",
+    "RTX 4090: the median across 7 providers stayed at $0.49 per GPU-hour. Lium went from $0.28 to $0.35 on Dec 15. Best price: $0.35 (Lium).",
+    "B200 prices across 14 providers, with history and a cost calculator:\nhttps://gpuprice.becloudready.com/gpu/b200?utm_source=x&utm_medium=social&utm_campaign=daily_thread\n\nMissing a provider or a wrong price? Open source, PRs welcome:\nhttps://github.com/becloudready/gpu-price"
   ],
   "warnings": [
-    "Runcrate moved 2 GPU prices by 48% or more (L40 $0.48 to $1.28, B300 $8.72 to $12.87); check the provider's page before reading it as a market move"
+    "Cloudgpu moved 1 GPU price by 72% or more (H200 $5.90 to $10.12); check the provider's page before reading it as a market move",
+    "Runcrate moved 1 GPU price by 167% or more (L40 $0.48 to $1.28); check the provider's page before reading it as a market move"
   ],
-  "post_delay_minutes": 22,
-  "carousel": null
+  "post_delay_minutes": 38,
+  "carousel": {
+    "chip": "H100",
+    "slides": [
+      {
+        "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/carousel/2026-12-15/2026-12-15-h100-1-range.png",
+        "alt": "Three bars: cheapest $1.90, typical $3.48, most expensive $10.00 per hour for one H100."
+      },
+      {
+        "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/carousel/2026-12-15/2026-12-15-h100-2-big-names.png",
+        "alt": "Two bars: other GPU clouds $3.30, big-name clouds $6.88."
+      },
+      {
+        "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/carousel/2026-12-15/2026-12-15-h100-3-month.png",
+        "alt": "Monthly cost of one H100: $1,400 against $7,300."
+      }
+    ],
+    "pdf_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/carousel/2026-12-15/2026-12-15-h100.pdf",
+    "pdf_title": "H100 rental prices, Dec 15",
+    "thumbnail_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/carousel/2026-12-15/2026-12-15-h100-1-range.png",
+    "linkedin_text": "What does it cost to rent an H100? (Dec 15)\n\nRenting one H100 costs $1.90 an hour at Lium and $10.00 at Oracle. Typical across 24 companies: $3.48.\n\nBig-name clouds (Google Cloud, AWS, Oracle) typically charge $6.88 an hour for one H100. Other GPU clouds: $3.30.\n\nRun one H100 all month: about $1,400 at the cheapest, $7,300 at the most expensive. List prices, before any discount.\n\nPublished list prices. Networking, storage, support and minimum order differ between companies.\n\nClick through the charts. Live prices:\nhttps://gpuprice.becloudready.com/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_h100\n\nSelling GPU inventory? If you have idle GPU capacity, bare metal GPU clusters or GPU servers to sell or rent out, list them with us. We review every supplier before anything is published:\nhttps://gpuprice.becloudready.com/list-your-gpus?utm_source=linkedin&utm_medium=social&utm_campaign=daily_h100\n\n#GPUCloud #BareMetal #GPUServers",
+    "x_thread": [
+      "What does it cost to rent an H100? (Dec 15)\n\nRenting one H100 costs $1.90 an hour at Lium and $10.00 at Oracle. Typical across 24 companies: $3.48.",
+      "Big-name clouds (Google Cloud, AWS, Oracle) typically charge $6.88 an hour for one H100. Other GPU clouds: $3.30.",
+      "Run one H100 all month: about $1,400 at the cheapest, $7,300 at the most expensive. List prices, before any discount.\n\nPublished list prices. Networking, storage, support and minimum order differ between companies.",
+      "Selling GPU inventory? List idle GPU capacity, bare metal or GPU servers:\nhttps://gpuprice.becloudready.com/list-your-gpus?utm_source=x&utm_medium=social&utm_campaign=daily_h100\n\nLive prices: gpuprice.becloudready.com"
+    ]
+  }
 }
