@@ -18,6 +18,7 @@ workflow exists to catch changes.
 | coreweave | html | coreweave.com/pricing | instance price / GPU count; on-demand and spot; "Contact sales" cards skipped |
 | together | html | together.ai/pricing, "GPU Clusters" table | HGX nodes (8 GPUs); on-demand and preemptible (spot). The "Dedicated Inference" table is a different product and is ignored |
 | jarvislabs | html | jarvislabs.ai/pricing | 1-GPU instances; on-demand and spot |
+| spheron | html (aggregator) | spheron.network/pricing, "Live marketplace rates" | cheapest live per-GPU rate per model across Spheron's upstream providers, so it moves with inventory; on-demand and spot; "Last known" rows kept as out_of_stock; "Reserve" rows skipped |
 | civo | html | civo.com/pricing | on-demand only; commitment prices ignored |
 | koyeb | html | koyeb.com/pricing | GPU memory not on the page; set only where the SKU fixes it (A100 left blank, so a vram null-rate warning is expected) |
 | thundercompute | html | thundercompute.com/pricing | only Thunder's own table; the hero comparison with competitors' prices is ignored |
@@ -33,6 +34,14 @@ Fixtures in `tests/fixtures/` are the pages' text as of 2026-11-20.
 |---|---|---|
 | Vast.ai | `console.vast.ai/api/v0/bundles/` | **Blocked on purpose.** The endpoint returns 403 to an honest client and 200 only to a browser-like user agent. Spoofing one bypasses an access control, so it is not done. Use Vast's official API with a free account key instead (add it as a repo secret). It is a marketplace, so store an aggregate per GPU model (p10, median, count), not per-offer rows |
 | Lambda, Nebius | HTML pricing pages | same numbers as current data; useful as cross-check gates |
+
+## Checked 2026-12-17 and not added
+| Provider | Finding |
+|---|---|
+| Massed Compute | Public page parses (price per instance, divide by GPU count), but Shadeform already carries it within 1-2% and adds stock status. A second source would double-count the provider |
+| GMI Cloud | Pricing page shows only "from $X" headline prices for H100, H200, B200, GB200, not per-SKU rows |
+| Voltage Park | Page shows one prose "starting at $1.99" for H100, no table |
+| Hyperbolic | Pricing is a JS app, no prices in the served HTML |
 
 ## Not usable without a key or sales contact
 Fluidstack (rate-limited, 429, unretested), Cudo (quote on request), TensorDock (401),
