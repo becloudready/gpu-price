@@ -14,7 +14,7 @@ from functools import partial
 from typing import Callable, Optional
 
 from gpuprice.sources import (civo, cloudgpu, coreweave, gpuhunt, jarvislabs, koyeb, linode, lium, runcrate, runpod, shadeform,
-                              thundercompute, together, verda, vultr)
+                              spheron, thundercompute, together, verda, vultr)
 
 
 @dataclass(frozen=True)
@@ -52,4 +52,6 @@ def build() -> dict[str, Job]:
     for name, mod, min_rows in [("coreweave", coreweave, 8), ("together", together, 4), ("jarvislabs", jarvislabs, 6),
                                 ("civo", civo, 8), ("koyeb", koyeb, 10), ("thundercompute", thundercompute, 3)]:
         jobs[name] = Job(name, mod.fetch, min_rows, "html")
+    # Spheron is a marketplace (cheapest live rate per model), so it is an aggregator row, not a list price.
+    jobs["spheron"] = Job("spheron", spheron.fetch, 6, "aggregator")
     return jobs

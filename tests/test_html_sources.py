@@ -10,7 +10,7 @@ import pytest
 
 from gpuprice import registry
 from gpuprice.sources import _html as h
-from gpuprice.sources import civo, coreweave, jarvislabs, koyeb, thundercompute, together
+from gpuprice.sources import civo, coreweave, jarvislabs, koyeb, spheron, thundercompute, together
 
 FIX = Path(__file__).parent / "fixtures"
 page = lambda n: (FIX / f"{n}.html").read_text()
@@ -85,8 +85,20 @@ def test_thunder_ignores_competitor_comparison():
     assert one(o, gpu_model="A100 80GB").vram_gb == 80
 
 
+def test_spheron_cheapest_live_rate_spot_stale_and_unpriced_rows():
+    o = spheron.parse(page("spheron"))
+    h100 = one(o, gpu_model="H100", pricing="on_demand")
+    assert (h100.price_per_gpu_hour_usd, h100.vram_gb, h100.vcpus, h100.system_ram_gb, h100.gpu_count) == (2.85, 80, 60, 360, 1)
+    assert one(o, gpu_model="H100", pricing="spot").price_per_gpu_hour_usd == 1.88
+    assert one(o, gpu_model="A100 80GB", pricing="on_demand").price_per_gpu_hour_usd == 1.49
+    gh = one(o, gpu_model="GH200")                                        # "Last known" price: kept, flagged, no spot
+    assert gh.availability == "out_of_stock" and not by(o, gpu_model="GH200", pricing="spot")
+    assert not by(o, gpu_model="GB200") and not by(o, gpu_model="Vera Rubin")   # "Reserve" rows are unpriced
+    assert 4.39 not in {x.price_per_gpu_hour_usd for x in o}              # Runpod column of the comparison table
+
+
 @pytest.mark.parametrize("mod,name", [(coreweave, "coreweave"), (together, "together"), (jarvislabs, "jarvislabs"),
-                                      (civo, "civo"), (koyeb, "koyeb"), (thundercompute, "thundercompute")])
+                                      (civo, "civo"), (koyeb, "koyeb"), (thundercompute, "thundercompute"), (spheron, "spheron")])
 def test_layout_change_fails_loudly(mod, name):
     redesigned = "<html><body><span>Totally different page</span><span>$1.00</span></body></html>"
     with pytest.raises(h.LayoutChanged):
@@ -97,6 +109,7 @@ def test_jobs_registered_with_html_tier_and_not_double_sourced():
     jobs = registry.build()
     for n in ("coreweave", "together", "jarvislabs", "civo", "koyeb", "thundercompute"):
         assert jobs[n].tier == "html" and jobs[n].min_rows >= 3
+    assert jobs["spheron"].tier == "aggregator" and jobs["spheron"].min_rows >= 3
     from gpuprice.sources import shadeform
     assert {"coreweave", "together", "civo"} <= shadeform._COVERED
 
