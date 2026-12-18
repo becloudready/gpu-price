@@ -1,14 +1,14 @@
 {
-  "date": "2026-12-17",
-  "data_date": "2026-12-17",
-  "window_start": "2026-12-10",
+  "date": "2026-12-18",
+  "data_date": "2026-12-18",
+  "window_start": "2026-12-11",
   "ok": true,
   "reason": null,
   "gpus": [
     {
       "gpu": "A100 80GB",
-      "cheapest": 1.09,
-      "provider": "Thunder Compute",
+      "cheapest": 0.65,
+      "provider": "Lium",
       "median": 2.05,
       "median_change_pct": 0.0,
       "providers": 21
@@ -17,51 +17,49 @@
       "gpu": "B200",
       "cheapest": 4.51,
       "provider": "Excess Supply",
-      "median": 8.98,
+      "median": 8.97,
       "median_change_pct": 0.0,
-      "providers": 14
+      "providers": 15
     },
     {
       "gpu": "B300",
-      "cheapest": 7.49,
-      "provider": "Civo",
+      "cheapest": 7.5,
+      "provider": "Lium",
       "median": 11.49,
       "median_change_pct": 0.0,
       "providers": 13
     },
     {
       "gpu": "H100",
-      "cheapest": 2.2,
-      "provider": "Lium",
-      "median": 3.64,
-      "median_change_pct": 0.0,
+      "cheapest": 2.5,
+      "provider": "Koyeb",
+      "median": 3.48,
+      "median_change_pct": -4.96,
       "providers": 24
     },
     {
       "gpu": "H200",
       "cheapest": 3.0,
       "provider": "Koyeb",
-      "median": 5.29,
-      "median_change_pct": -2.04,
+      "median": 5.4,
+      "median_change_pct": 10.93,
       "providers": 17
     }
   ],
-  "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/2026-12-17.png",
-  "image_alt": "Horizontal bar charts of the cheapest on-demand price per GPU-hour from each provider for H100 (24 providers, median $3.64) and B200 (14 providers, median $8.98), snapshot of Dec 17.",
+  "image_url": "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts/2026-12-18.png",
+  "image_alt": "Horizontal bar charts of the cheapest on-demand price per GPU-hour from each provider for H100 (24 providers, median $3.48) and B200 (15 providers, median $8.97), snapshot of Dec 18.",
   "thread": [
-    "Weekly GPU price check: H100 and B200 flat (Dec 17)\n\nWhat changed:\nLium A100 80GB $0.81 to $1.47 and 5 more GPUs (Dec 17)\nCloudgpu H200 $5.90 to $10.22 and 2 more GPUs (Dec 17)\nGoogle Cloud B200 $11.28 to $14.25 (Dec 15)",
-    "B200: the median across 12 providers stayed at $8.98 per GPU-hour. Google Cloud went from $11.28 to $14.25 on Dec 15. Best price: $4.51 (Excess Supply). AWS lists it at $14.24, 1.6x the median.",
-    "Across 24 providers, the H100 median stayed at $3.64 per GPU-hour. Lium went from $1.90 to $2.20 on Dec 17. Best price: $2.20 (Lium). AWS lists it at $6.88, about twice the median.",
-    "Lium repriced 6 GPUs this week: A100 80GB $0.81 to $1.47, RTX 4090 $0.30 to $0.39, H100 $1.90 to $2.20, B300 $6.50 to $7.50, H200 $4.00 to $3.80, L40S $0.40 to $0.42.",
-    "Across 8 providers, the L40 median rose from $0.95 to $1.14 on Dec 11, when Runcrate's L40 went from $0.48 to $1.28. Lowest listed: $0.79 (Thunder Compute).",
-    "L40S median across 17 providers stayed at $1.55 per GPU-hour. Runcrate went from $0.71 to $1.41 on Dec 16; Cloudgpu went from $2.52 to $2.32 on Dec 17. Cheapest: $0.42 (Lium). AWS lists it at $1.86, 1.2x the median.",
-    "B200 prices across 14 providers, with history and a cost calculator:\nhttps://gpuprice.becloudready.com/gpu/b200?utm_source=x&utm_medium=social&utm_campaign=daily_thread\n\nSee bad data or a cloud we miss? Open an issue or PR:\nhttps://github.com/becloudready/gpu-price"
+    "GPU prices this week: H100 down 5.0%, B200 flat (Dec 18)\n\nWhat changed:\nCloudgpu H200 $5.90 to $10.32 and 2 more GPUs (Dec 18)\nRuncrate H200 $4.58 to $6.23 and 3 more GPUs (Dec 18)\nGoogle Cloud B200 $11.28 to $14.25 (Dec 15)",
+    "Across 22 providers, the H100 median fell from $3.83 to $3.64 on Dec 18, when Cloudgpu's H100 went from $7.30 to $3.47. Cheapest: $2.50 (Koyeb). AWS is at $6.88, about twice the median.",
+    "Across 12 providers, the B200 median stayed at $8.97 per GPU-hour. Google Cloud went from $11.28 to $14.25 on Dec 15. Lowest listed: $4.51 (Excess Supply). AWS lists it at $14.24, 1.6x the median.",
+    "Runcrate repriced 4 GPUs this week: H200 $4.58 to $6.23, RTX 5090 $0.72 to $0.83, RTX PRO 6000 $2.01 to $2.14, RTX 6000 Ada $0.98 to $0.96.",
+    "H200 median across 15 providers rose from $5.40 to $5.99 on Dec 18, when Cloudgpu's H200 went from $5.90 to $10.32. Lowest listed: $3.00 (Koyeb). AWS lists it at $7.91, 1.5x the median.",
+    "L40S: the median across 15 providers stayed at $1.56 per GPU-hour. Cloudgpu went from $2.49 to $2.30 on Dec 18. Best price: $0.69 (BoostRun). AWS lists it at $1.86, 1.2x the median.",
+    "H100 prices across 24 providers, with history and a cost calculator:\nhttps://gpuprice.becloudready.com/gpu/h100?utm_source=x&utm_medium=social&utm_campaign=daily_thread\n\nMissing a provider or a wrong price? Open source, PRs welcome:\nhttps://github.com/becloudready/gpu-price"
   ],
   "warnings": [
-    "Lium moved 1 GPU price by 81% or more (A100 80GB $0.81 to $1.47); check the provider's page before reading it as a market move",
-    "Cloudgpu moved 1 GPU price by 73% or more (H200 $5.90 to $10.22); check the provider's page before reading it as a market move",
-    "Runcrate moved 2 GPU prices by 99% or more (L40 $0.48 to $1.28, L40S $0.71 to $1.41); check the provider's page before reading it as a market move"
+    "Cloudgpu moved 2 GPU prices by 52% or more (H200 $5.90 to $10.32, H100 $7.30 to $3.47); check the provider's page before reading it as a market move"
   ],
-  "post_delay_minutes": 6,
+  "post_delay_minutes": 26,
   "carousel": null
 }
