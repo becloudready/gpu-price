@@ -1,6 +1,7 @@
 """Civo public pricing page (no auth, HTML): on-demand GPU sizes.
 
-Rows: "<n> x NVIDIA <model> [- <vram>GB]", RAM, vCPU, storage, "NVMe", transfer ("FREE"),
+Rows: "<n> x NVIDIA <model> [- <vram>GB]", RAM, vCPU, storage and "NVMe" (two cells until Dec 2026, then one
+"200GB NVMe" cell; both are accepted), transfer ("FREE"),
 then the on-demand $/hr for the whole instance, then commitment prices (ignored). Rows
 without an on-demand price are skipped. The commitment tables repeat sizes; first wins.
 """
@@ -26,9 +27,9 @@ def parse(page: str) -> list[Offer]:
             continue
         count, raw_model, vram = int(m.group(1)), m.group(2), float(m.group(3)) if m.group(3) else None
         window = t[i:i + 14]
-        if "NVMe" not in window:
+        k = next((j for j, x in enumerate(window) if x == "NVMe" or x.endswith(" NVMe")), None)
+        if k is None:
             continue
-        k = window.index("NVMe")
         price = h.money(window[k + 2]) if len(window) > k + 2 else None   # after the transfer cell
         if not price or window[k + 3 if len(window) > k + 3 else k] != "per hour":
             continue
@@ -37,7 +38,7 @@ def parse(page: str) -> list[Offer]:
         if key in seen:
             continue
         seen.add(key)
-        storage_gb = h.gb(window[k - 1])
+        storage_gb = h.gb(window[k - 1] if window[k] == "NVMe" else window[k])
         offers.append(Offer(
             provider="civo", instance_type=tok, gpu_model=model, gpu_count=count,
             price_per_gpu_hour_usd=round(price / count, 4), instance_price_usd_per_hour=round(price, 2),
