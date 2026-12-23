@@ -10,7 +10,7 @@ import pytest
 
 from gpuprice import registry
 from gpuprice.sources import _html as h
-from gpuprice.sources import civo, coreweave, jarvislabs, koyeb, spheron, thundercompute, together
+from gpuprice.sources import civo, coreweave, jarvislabs, koyeb, qbrin, spheron, thundercompute, together
 
 FIX = Path(__file__).parent / "fixtures"
 page = lambda n: (FIX / f"{n}.html").read_text()
@@ -97,8 +97,18 @@ def test_spheron_cheapest_live_rate_spot_stale_and_unpriced_rows():
     assert 4.39 not in {x.price_per_gpu_hour_usd for x in o}              # Runpod column of the comparison table
 
 
+def test_qbrin_saver_is_spot_reliable_is_on_demand_and_references_ignored():
+    o = qbrin.parse(page("qbrin"))
+    assert len(o) == 12 and len({(x.instance_type, x.pricing) for x in o}) == 12
+    h100 = one(o, gpu_model="H100", pricing="on_demand")
+    assert (h100.price_per_gpu_hour_usd, h100.vram_gb, h100.gpu_count) == (3.29, 80, 1)
+    assert one(o, gpu_model="H100", pricing="spot").price_per_gpu_hour_usd == 2.49
+    assert one(o, gpu_model="B200", pricing="on_demand").vram_gb == 180
+    assert not ({6.88, 12.29, 29.0, 19.0} & {x.price_per_gpu_hour_usd for x in o})   # AWS/Azure references, fixed-price jobs
+
+
 @pytest.mark.parametrize("mod,name", [(coreweave, "coreweave"), (together, "together"), (jarvislabs, "jarvislabs"),
-                                      (civo, "civo"), (koyeb, "koyeb"), (thundercompute, "thundercompute"), (spheron, "spheron")])
+                                      (civo, "civo"), (koyeb, "koyeb"), (thundercompute, "thundercompute"), (spheron, "spheron"), (qbrin, "qbrin")])
 def test_layout_change_fails_loudly(mod, name):
     redesigned = "<html><body><span>Totally different page</span><span>$1.00</span></body></html>"
     with pytest.raises(h.LayoutChanged):
@@ -107,7 +117,7 @@ def test_layout_change_fails_loudly(mod, name):
 
 def test_jobs_registered_with_html_tier_and_not_double_sourced():
     jobs = registry.build()
-    for n in ("coreweave", "together", "jarvislabs", "civo", "koyeb", "thundercompute"):
+    for n in ("coreweave", "together", "jarvislabs", "civo", "koyeb", "thundercompute", "qbrin"):
         assert jobs[n].tier == "html" and jobs[n].min_rows >= 3
     assert jobs["spheron"].tier == "aggregator" and jobs["spheron"].min_rows >= 3
     from gpuprice.sources import shadeform

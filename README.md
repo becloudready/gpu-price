@@ -43,6 +43,7 @@ H100, H200, B200, B300, A100, L40S, RTX 4090/5090 and more. Live at **https://gp
 - Voltage Park
 - Koyeb
 - Civo
+- Qbrin
 - Spheron
 - Lium (new, appears after the next ingest)
 - Runcrate (new, appears after the next ingest)
