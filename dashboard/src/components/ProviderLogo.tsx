@@ -14,6 +14,7 @@ const LOGO_FILES: Record<string, string> = {
   coreweave:  "/providers/coreweave.png",
   verda:      "/providers/verda.png",
   together:   "/providers/together.png",
+  qbrin:      "/providers/qbrin.png",
 };
 
 // Fallback letter-avatar config for providers without a logo file
