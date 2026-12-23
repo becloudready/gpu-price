@@ -3,10 +3,13 @@ import { ITEMS_PER_PAGE } from "@/lib/constants";
 import { normalizeRow, unique } from "@/lib/utils";
 import type { GPURaw, GPURow } from "@/types/gpu";
 
+// A row needs a provider or GPU name and a GPU count. vCPU, RAM and VRAM are optional: many providers
+// (RunPod, Runcrate, CloudGPU, Qbrin, Together, Thunder) do not publish them, and the table shows "—". Requiring
+// them hid those providers from the table and from the cloud filter altogether.
 export function toRows(raw: GPURaw[]): GPURow[] {
   return raw
     .map(normalizeRow)
-    .filter((r) => (r.gpu || r.provider) && r.gpu_count !== null && r.vram !== null && r.vcpu !== null && r.ram !== null);
+    .filter((r) => (r.gpu || r.provider) && r.gpu_count !== null);
 }
 
 export function facets(rows: GPURow[]) {
