@@ -1,5 +1,5 @@
 // Usage: node render.mjs <spec.json> <out-dir>
-// spec = {"slides": [{"file": "x.png", "kind": "bars"|"hbars"|"month"|"trend", ...}]}. Each slide becomes a 1080x1350 PNG.
+// spec = {"slides": [{"file": "x.png", "kind": "bars"|"hbars"|"movers"|"month"|"trend", ...}]}. Each slide becomes a 1080x1350 PNG.
 // Exits non-zero on any problem so the caller can keep its fallback images.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
