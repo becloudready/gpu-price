@@ -116,5 +116,10 @@ jobs:
           for t in d["thread"] or []:
               print("---", len(t), "chars")
               print(t)
+          c = d.get("carousel") or {}
+          for label, text in (("X post", c.get("x_post") or d.get("x_post")), ("X reply", c.get("x_reply") or d.get("x_reply"))):
+              print("---", label, len(text or ""), "chars")
+              print(text)
+          print("style:", c.get("style"))
           print("warnings:", d["warnings"])
           PY

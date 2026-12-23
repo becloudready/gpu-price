@@ -40,6 +40,7 @@ BIG_MOVE_PCT = 40.0  # moves at least this large are published but listed under 
 BROAD_MIN = 3  # a provider that moved this many GPUs gets one repricing post instead of one mention per GPU
 MAX_POSTS = 7
 POST_LIMIT = 280
+LONG_LIMIT = 1500  # the single long X post (paid account); the old thread's posts joined must fit
 H100_RANGE = (0.50, 20.0)
 HYPERSCALERS = {"aws", "azure", "gcp", "oracle"}
 SITE = "https://gpuprice.becloudready.com"
@@ -401,6 +402,13 @@ def post_delay_minutes(day: str) -> int:
     return pos
 
 
+def long_post(thread: list[str]) -> tuple[str, str]:
+    """The weekly thread as one formatted X post plus a reply with the link. The first post is the headline; the
+    posts between are bulleted; the last post (the only one with a link) becomes the reply."""
+    body = [thread[0], "", *(f"• {p}" for p in thread[1:-1])]
+    return "\n".join(body), thread[-1]
+
+
 def check_thread(posts: list[str]) -> str | None:
     if len(posts) < 5:
         return f"thread has {len(posts)} posts, need at least 5"
@@ -507,10 +515,14 @@ def build(data: dict, today: str, public_base: str, out_dir: Path, end: str | No
              "median": round(g["median"], 2), "median_change_pct": g["change_pct"], "providers": g["providers"]}
             for name, g in a["gpus"].items() if name in FLAGSHIP or name in CHART_GPUS]
     res = {"date": today, "data_date": a["end"], "window_start": a["start"], "ok": reason is None, "reason": reason,
-           "gpus": gpus, "image_url": None, "image_alt": None, "thread": thread, "warnings": warnings(a) if thread else [],
+           "gpus": gpus, "image_url": None, "image_alt": None, "thread": thread, "x_post": None, "x_short": None, "x_reply": None, "warnings": warnings(a) if thread else [],
            "post_delay_minutes": post_delay_minutes(today)}
     out_dir.mkdir(parents=True, exist_ok=True)
     if thread:
+        res["x_post"], res["x_reply"] = long_post(thread)
+        res["x_short"] = thread[0]  # for a channel Buffer treats as a free profile (280 characters)
+        if len(res["x_post"]) > LONG_LIMIT:
+            res["x_post"] = res["x_short"] = res["x_reply"] = None
         draw_chart(a, out_dir / f"{today}.png")
         res["image_url"] = f"{public_base.rstrip('/')}/{today}.png"
         res["image_alt"] = ("Horizontal bar charts of the cheapest on-demand price per GPU-hour from each provider for "

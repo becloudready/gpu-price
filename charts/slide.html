@@ -55,6 +55,21 @@ function bars() {
   });
 }
 
+function hbars() {
+  const [, c] = canvas(760);
+  const fill = (tone) => { const g = c.createLinearGradient(0, 0, 1000, 0); g.addColorStop(0, TONE[tone][1]); g.addColorStop(1, TONE[tone][0]); return g; };
+  new Chart(c, {
+    type: "bar",
+    data: { labels: S.bars.map((b) => b.label), datasets: [{ data: S.bars.map((b) => b.value), borderRadius: { topRight: 24, bottomRight: 24 }, borderSkipped: false, barPercentage: 0.74, backgroundColor: S.bars.map((b) => fill(b.tone)) }] },
+    options: { indexAxis: "y", layout: { padding: { right: 190 } }, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { display: false, min: 0 }, y: { grid: { display: false }, border: { display: false }, ticks: { color: "#cbd5e1", font: { size: 30, weight: 500 }, padding: 16 } } } },
+    plugins: [{ id: "values", afterDatasetsDraw(ch) {
+      c.save(); c.textAlign = "left"; c.fillStyle = "#fff"; c.font = "800 44px Inter";
+      ch.getDatasetMeta(0).data.forEach((b, i) => { c.shadowColor = TONE[S.bars[i].tone][0]; c.shadowBlur = 20; c.fillText(S.bars[i].text, b.x + 18, b.y + 15); });
+      c.restore(); } }],
+  });
+}
+
 function month() {
   document.body.insertAdjacentHTML("beforeend", `<div class="big">` +
     S.items.map((it, i) => `<div class="l" style="${i ? "margin-top:56px" : ""}">${esc(it.label)}</div><div class="n ${it.tone}">${esc(it.text)}</div>`).join("") +
@@ -88,6 +103,6 @@ function trend() {
 window.addEventListener("error", (e) => console.error("SLIDE_ERROR " + e.message));
 Promise.all([document.fonts.load("800 62px Inter"), document.fonts.load("500 28px Inter")]).then(() => {
   frame();
-  ({ bars, month, trend }[S.kind] || (() => { throw new Error("unknown slide kind " + S.kind); }))();
+  ({ bars, hbars, month, trend }[S.kind] || (() => { throw new Error("unknown slide kind " + S.kind); }))();
 }).catch((e) => console.error("SLIDE_ERROR " + e.message));
 </script>

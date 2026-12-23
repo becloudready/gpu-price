@@ -4,6 +4,7 @@ import pytest
 
 from test_daily_post import DAYS, daily_data, market, series
 
+from gpuprice import daily_copy as dc
 from gpuprice import daily_post as dp
 from gpuprice import daily_themes as th
 
@@ -41,12 +42,42 @@ def test_premium_wording():
     assert th.premium(1.6) == "60% more"
 
 
-def test_line_chart_only_on_mondays_and_fridays(tmp_path):
-    data = rich()  # data ends Tuesday Dec 1
-    assert len(th.build(data, "H100", TODAY, tmp_path)["slides"]) == 3
-    friday = th.build(data, "H100", "2026-12-04", tmp_path, end=TODAY)
-    assert not friday["ok"]  # stale by then, so check the slide builder directly
-    assert [s["key"] for s in th.slides_for(dp.analyse(data), data, "H100")][-1] == "trend"
+def test_every_style_leads_with_its_own_chart():
+    data = rich()
+    a = dp.analyse(data)
+    slides = th.slides_for(a, data, "H100")
+    assert [x["key"] for x in slides] == ["range", "ranking", "big-names", "month", "trend"]
+    keys = {x["key"] for x in slides}
+    for style in dc.STYLES:
+        picked = dc.order_slides(slides, style)
+        assert 2 <= len(picked) <= dc.MAX_IMAGES and picked[0]["key"] == dc.STYLE_SLIDES[style][0]
+        assert dc.style_for("2026-12-01", keys)[0] in dc.STYLES
+
+
+def test_style_and_wording_rotate_and_are_stable_per_day():
+    days = [f"2026-12-{d:02d}" for d in range(1, 16)]
+    assert {dc.style_for(d)[0] for d in days[:5]} == set(dc.STYLES)               # five days, five styles
+    assert dc.style_for(days[0]) == dc.style_for(days[0])                          # a rerun gives the same post
+    assert dc.style_for(days[0])[1] != dc.style_for("2026-12-06")[1]               # same style next cycle, new wording
+    assert dc.style_for("2026-12-03", {"range"})[0] == "question"                  # style needing a missing chart falls back
+
+
+def test_posts_differ_day_to_day_in_text_and_lead_chart():
+    data = rich()
+    a = dp.analyse(data)
+    ctx = th.copy_context(a, data, "H100", TODAY)
+    keys = {x["key"] for x in th.slides_for(a, data, "H100")}
+    days = [f"2026-12-{d:02d}" for d in range(1, 16)]
+    posts, leads = [], []
+    for d in days:
+        style, variant = dc.style_for(d, keys)
+        posts.append(dc.compose(style, variant, ctx))
+        leads.append(dc.STYLE_SLIDES[style][0])
+        assert len(posts[-1]) <= dc.LONG_LIMIT and "http" not in posts[-1]
+    assert len(set(posts)) == len(days)                                   # no two days identical
+    assert len({p.split("\n")[0] for p in posts}) >= 12                  # nor the opening line
+    assert len(set(leads)) >= 4                                           # lead chart varies
+    assert sum("?" in p for p in posts) >= 10                             # questions are common, not universal
 
 
 def test_attach_adds_carousel_and_keeps_the_weekly_post(tmp_path):
@@ -57,7 +88,8 @@ def test_attach_adds_carousel_and_keeps_the_weekly_post(tmp_path):
     res = json.loads(latest.read_text())
     c = res["carousel"]
     assert res["thread"] == ["x"] and c["pdf_url"].startswith(f"https://example.test/b/carousel/{TODAY}/")
-    assert len(c["x_thread"]) == len(c["slides"]) + 1 and c["thumbnail_url"] == c["slides"][0]["image_url"]
+    assert c["x_post"] and dp.SITE in c["x_reply"] and 2 <= len(c["slides"]) <= 3
+    assert c["thumbnail_url"] == c["slides"][0]["image_url"]
     assert (tmp_path / "carousel" / TODAY / c["pdf_url"].rsplit("/", 1)[1]).exists()
 
     latest.write_text(json.dumps(base | {"ok": False}))
@@ -70,11 +102,10 @@ def test_every_chip_writes_slides_pdf_and_text(tmp_path):
     for chip in th.CHIPS:
         res = th.build(data, chip, TODAY, tmp_path)
         assert res["ok"], res["reason"]
-        assert len(res["slides"]) == 3 and (tmp_path / res["pdf"]).read_bytes().startswith(b"%PDF")
+        assert 2 <= len(res["slides"]) <= 3 and (tmp_path / res["pdf"]).read_bytes().startswith(b"%PDF")
         for s in res["slides"]:
             assert (tmp_path / s["file"]).exists() and len(s["narrative"]) <= dp.POST_LIMIT
-        assert all("http" not in p for p in res["x_thread"][:-1]) and dp.SITE in res["x_thread"][-1]
-        assert all(len(p) <= dp.POST_LIMIT + 40 for p in res["x_thread"])  # X counts the link as 23
+        assert "http" not in res["x_post"] and dp.SITE in res["x_reply"] and len(res["x_post"]) <= dc.LONG_LIMIT
         assert json.loads((tmp_path / f"{chip.lower()}.json").read_text())["ok"]
 
 
@@ -84,14 +115,16 @@ def test_stale_data_draws_nothing(tmp_path):
 
 
 def test_posts_invite_suppliers_and_fit_the_limits(tmp_path):
-    for chip, article in (("H100", "an"), ("H200", "an"), ("B200", "a")):
+    for chip in ("H100", "H200", "B200"):
         res = th.build(rich(), chip, TODAY, tmp_path / chip)
-        thread = res["x_thread"]
-        assert f"rent {article} {chip}?" in thread[0]
-        assert all(len(t) <= 280 and "becloudready" not in t for t in thread[:-1])
-        assert len(thread[-1]) <= 280 and "https://gpuprice.becloudready.com/list-your-gpus?utm_source=x" in thread[-1]
-        assert any(th.CAVEAT in t for t in thread)
+        post, reply = res["x_post"], res["x_reply"]
+        assert chip in post and "becloudready" not in post and "http" not in post and len(post) <= dc.LONG_LIMIT
+        assert "\n\n" in post and th.dc.TAIL in post                              # formatted: paragraphs, one caveat
+        assert "Selling GPU inventory?" in reply and "/list-your-gpus?utm_source=x" in reply and dp.SITE in reply
         assert "Selling GPU inventory?" in res["linkedin_text"] and "/list-your-gpus?utm_source=linkedin" in res["linkedin_text"]
+        assert len(reply) < 400 and res["style"] in dc.STYLES
+        short = res["x_short"]
+        assert len(short) <= 280 and short.split("\n")[0] == post.split("\n")[0] and "http" not in short
 
 
 def test_every_slide_has_a_spec_for_the_node_renderer():
@@ -99,7 +132,7 @@ def test_every_slide_has_a_spec_for_the_node_renderer():
     a = dp.analyse(data)
     for chip in th.CHIPS:
         slides = th.slides_for(a, data, chip)
-        assert [s["spec"]["kind"] for s in slides] == ["bars", "bars", "month", "trend"]
+        assert [s["spec"]["kind"] for s in slides] == ["bars", "hbars", "bars", "month", "trend"]
         for s in slides:
             spec = s["spec"]
             assert spec["title"] and spec["sub"] and spec["footer"].startswith("Published prices, ")
@@ -122,3 +155,15 @@ def test_falls_back_to_matplotlib_when_node_fails(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError):
         th.build(rich(), "H100", TODAY, tmp_path / "c", renderer="node")
     assert ok["renderer"] == "matplotlib"
+
+
+def test_shorten_keeps_headline_and_figures_and_drops_the_caveat():
+    data = rich()
+    a = dp.analyse(data)
+    ctx = th.copy_context(a, data, "H100", TODAY)
+    for style in dc.STYLES:
+        for v in range(dc.VARIANTS):
+            post = dc.compose(style, v, ctx)
+            short = dc.shorten(post)
+            assert len(short) <= 280 and short.startswith(post.split("\n")[0]) and dc.TAIL not in short
+            assert ("$" in short or "%" in short or "no change" in short)                                        # at least some figures survive
