@@ -5,9 +5,11 @@ Usage (from repo root):
   python -m gpuprice.daily_themes --input https://gpuprice.becloudready.com/data/trends/daily.json --out-dir samples
   (add --chip H100|H200|B200 to force one; default is the rotation for --date)
 
-Slides: the price range, big-name clouds against the rest, the cost of a month, and on Mondays and Fridays one
-line chart of several chips. Writes a PNG per slide, the same slides as a PDF (LinkedIn document carousel) and <chip>.json with
-a narrative and alt text per slide, a LinkedIn caption and an X thread. The sanity checks of daily_post apply.
+Slides available: the price range, a ranking of the cheapest providers, big-name clouds against the rest, the cost
+of a month and one line chart of several chips. daily_copy picks a style for the date (question, ranking, line, big
+names, month), which decides the lead chart and the wording, so no two days look alike. Writes a PNG per slide, the same
+slides as a PDF (LinkedIn document carousel) and <chip>.json with a narrative and alt text per slide, a LinkedIn
+caption, and the X post: one long post with up to 3 images (x_post) and a reply carrying the links (x_reply). The sanity checks of daily_post apply.
 
 The daily workflow runs it with --latest daily/latest.json after daily_post: the set is added as latest.json's
 "carousel" field (null on days the weekly thread should be posted instead).
@@ -22,6 +24,7 @@ import statistics
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from gpuprice import daily_copy as dc
 from gpuprice import daily_post as dp
 
 CHIPS = ["H100", "H200", "B200"]  # rotated daily
@@ -30,7 +33,6 @@ TREND_DAYS = 56
 MIN_TREND = 4  # providers listed at both ends before a trend line is drawn
 BIG_DAY_PCT = 3.0  # a one-day like-for-like median move this large on a charted GPU beats the rotation
 HOURS = 730  # in a month
-TREND_WEEKDAYS = {0, 4}  # the line chart changes little day to day: Mondays and Fridays only
 NIGHT, GREY = "#0B1020", "#CBD5E1"
 CAVEAT = "Published list prices. Networking, storage, support and minimum order differ between companies."
 
@@ -204,6 +206,35 @@ def slides_for(a: dict, data: dict, chip: str, with_trend: bool = True) -> list[
                "alt": f"Three bars: cheapest {dp.money(low)}, typical {dp.money(f['typical'])}, most expensive "
                       f"{dp.money(high)} per hour for one {chip}."}]
 
+    ranked = sorted(a["gpus"][chip]["prices"].items(), key=lambda kv: (kv[1], kv[0]))[:6]
+    if len(ranked) >= 4:
+        rank_names = [dp.provider_name(p) for p, _ in ranked]
+
+        def draw_ranking():
+            fig = _canvas(f"Cheapest {chip}\nright now", f"Price to rent one {chip} for an hour\nLowest {len(ranked)} of {f['n']} companies", end)
+            ax = fig.add_axes((0.3, 0.15, 0.62, 0.57))
+            top = ranked[-1][1]
+            for i, (_, v) in enumerate(reversed(ranked)):
+                ax.barh(i, v, 0.66, color=dp.AZURE if i == len(ranked) - 1 else GREY)
+                ax.text(v + top * 0.02, i, dp.money(v), va="center", fontsize=22, fontweight="bold", color=dp.INK)
+            ax.set_yticks(range(len(ranked)), list(reversed(rank_names)), fontsize=17, color=dp.INK)
+            ax.set_xlim(0, top * 1.3)
+            ax.set_xticks([])
+            ax.tick_params(length=0, pad=10)
+            for spine in ax.spines.values():
+                spine.set_visible(False)
+            return fig
+
+        slides.append({"key": "ranking", "draw": draw_ranking,
+                       "spec": {"kind": "hbars", "title": [f"Cheapest {chip}", "right now"], "accents": [chip],
+                                "sub": [f"Price to rent one {chip} for an hour", f"Lowest {len(ranked)} of {f['n']} companies"], "footer": foot,
+                                "bars": [{"label": n, "value": v, "text": dp.money(v), "tone": "low" if i == 0 else "mid"}
+                                         for i, (n, (_, v)) in enumerate(zip(rank_names, ranked))]},
+                       "narrative": f"Cheapest {chip} rentals: " + ", ".join(f"{n} {dp.money(v)}" for n, (_, v) in zip(rank_names[:3], ranked[:3]))
+                                    + f" an hour. Typical across {f['n']} companies: {dp.money(f['typical'])}.",
+                       "alt": f"Horizontal bars of the {len(ranked)} lowest hourly prices for one {chip}: "
+                              + ", ".join(f"{n} {dp.money(v)}" for n, (_, v) in zip(rank_names, ranked)) + "."})
+
     big, other = f["big_typical"], f["other_typical"]
     if big and other and big / other >= 1.1:
         names = ", ".join(dp.provider_name(p) for p in f["big"])
@@ -265,6 +296,28 @@ def slides_for(a: dict, data: dict, chip: str, with_trend: bool = True) -> list[
 
 # ---------------------------------------------------------------- output
 
+def copy_context(a: dict, data: dict, chip: str, today: str) -> dict:
+    """Numbers for daily_copy.compose, all from the same facts the slides use."""
+    f = facts(a, chip)
+    (low_p, low), (high_p, high) = f["low"], f["high"]
+    series = trend_series(data, a["end"])
+    first = date.fromisoformat(min(x["points"][0][0] for x in series)) if series else None
+    big, other = f["big_typical"], f["other_typical"]
+    show_big = bool(big and other and big / other >= 1.1)
+    return {"chip": chip, "article": "an" if chip[0] in "AH" else "a", "n": f["n"], "day": dp.day_label(today),
+            "cheap": dp.provider_name(low_p), "dear": dp.provider_name(high_p), "low": dp.money(low), "high": dp.money(high),
+            "typical": dp.money(f["typical"]), "ratio": high / low, "month_low": month(low), "month_high": month(high),
+            "month_gap": month(high - low), "ranking": [(dp.provider_name(p), dp.money(v)) for p, v in
+                                                       sorted(a["gpus"][chip]["prices"].items(), key=lambda kv: (kv[1], kv[0]))[:5]],
+            "big": dp.money(big) if show_big else None, "other": dp.money(other) if show_big else None,
+            "big_names": ", ".join(dp.provider_name(p) for p in f["big"]), "premium": premium(big / other) if show_big else "",
+            "trend": [(x["chip"].split()[0], change_word(x["pct"])) for x in series],
+            "weeks": round((date.fromisoformat(a["end"]) - first).days / 7) if first else 0,
+            "same": min((x["n"] for x in series), default=0),
+            "also": [(c, dp.money(a["gpus"][c]["cheapest"]), dp.provider_name(a["gpus"][c]["cheapest_provider"]))
+                     for c in CHIPS if c != chip and c in a["gpus"]]}
+
+
 def site_link(source: str, chip: str) -> str:
     return f"{dp.SITE}/?utm_source={source}&utm_medium=social&utm_campaign=daily_{chip.lower()}"
 
@@ -275,6 +328,18 @@ def check_slides(slides: list[dict]) -> str | None:
     for s in slides:
         if len(s["narrative"]) > dp.POST_LIMIT:
             return f"{s['key']}: narrative is {len(s['narrative'])} characters"
+    return None
+
+
+def check_post(post: str | None, reply: str | None) -> str | None:
+    if not post or not reply:
+        return "no X post"
+    if len(post) > dc.LONG_LIMIT:
+        return f"X post is {len(post)} characters"
+    if "http" in post or "becloudready" in post:
+        return "X post contains a URL (links go in the reply)"
+    if dp.SITE not in reply:
+        return "X reply has no site URL"
     return None
 
 
@@ -333,10 +398,14 @@ def render_with_node(slides: list[dict], out_dir: Path, res: dict) -> bool:
 def build(data: dict, chip: str, today: str, out_dir: Path, end: str | None = None, renderer: str = "matplotlib") -> dict:
     a = dp.analyse(data, end)
     reason = dp.sanity(a, today)
-    slides = [] if reason else slides_for(a, data, chip, date.fromisoformat(today).weekday() in TREND_WEEKDAYS)
+    slides = [] if reason else slides_for(a, data, chip)
+    style = variant = None
+    if slides:
+        style, variant = dc.style_for(today, {s["key"] for s in slides})
+        slides = dc.order_slides(slides, style)
     reason = reason or check_slides(slides)
     res = {"date": today, "data_date": a["end"], "chip": chip, "ok": reason is None, "reason": reason,
-           "slides": [], "pdf": None, "linkedin_text": None, "x_thread": None}
+           "style": style, "variant": variant, "slides": [], "pdf": None, "linkedin_text": None, "x_post": None, "x_short": None, "x_reply": None}
     out_dir.mkdir(parents=True, exist_ok=True)
     slug = chip.lower()
     res["renderer"] = None
@@ -358,18 +427,18 @@ def build(data: dict, chip: str, today: str, out_dir: Path, end: str | None = No
             res["renderer"] = "node"
         elif renderer == "node":
             raise RuntimeError("node renderer requested but it failed")
-        opener = f"What does it cost to rent {'an' if chip[0] in 'AH' else 'a'} {chip}? ({dp.day_label(today)})"
+        ctx = copy_context(a, data, chip, today)
+        post = dc.compose(style, variant, ctx)
+        opener = post.split("\n", 1)[0]
         res["linkedin_text"] = "\n\n".join([opener, *(s["narrative"] for s in slides), CAVEAT,
                                             f"Click through the charts. Live prices:\n{site_link('linkedin', chip)}",
                                             f"{SELLER_LINKEDIN}\n{supplier_link('linkedin', chip)}", HASHTAGS])
-        # One post per slide, image attached; the opener leads the first and the only link closes the thread.
-        thread = [s["narrative"] for s in slides]
-        if len(opener) + 2 + len(thread[0]) <= dp.POST_LIMIT:
-            thread[0] = f"{opener}\n\n{thread[0]}"
-        # The caveat rides with the monthly-cost post so the closing post has room for the supplier link.
-        month_at = next(i for i, s in enumerate(slides) if s["key"] == "month")
-        thread[month_at] = f"{thread[month_at]}\n\n{CAVEAT}"
-        res["x_thread"] = thread + [f"{SELLER_X}\n{supplier_link('x', chip)}\n\nLive prices: gpuprice.becloudready.com"]
+        # One long post carrying every image, then one reply with the links (the post itself has none).
+        res["x_post"], res["x_short"] = post, dc.shorten(post)
+        res["x_reply"] = dc.reply(variant, chip, site_link("x", chip), supplier_link("x", chip), SELLER_X)
+        bad = check_post(res["x_post"], res["x_reply"])
+        if bad:
+            res.update(ok=False, reason=bad, x_post=None, x_short=None, x_reply=None)
     (out_dir / f"{slug}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     return res
 
@@ -394,7 +463,8 @@ def attach(latest: Path, data: dict, public_base: str, renderer: str = "matplotl
                     "chip": chip, "slides": slides, "pdf_url": f"{base}/{made['pdf']}",
                     "pdf_title": f"{chip} rental prices, {dp.day_label(today)}",
                     "thumbnail_url": slides[0]["image_url"], "linkedin_text": made["linkedin_text"],
-                    "x_thread": made["x_thread"],  # post i carries slides[i]; the last post is text only
+                    "style": made["style"], "x_post": made["x_post"],  # one post carrying all slides
+                    "x_short": made["x_short"], "x_reply": made["x_reply"],  # second post: the links, text only
                 }
                 note = f"carousel: {chip}, {len(slides)} slides, drawn with {made['renderer']}"
     latest.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
