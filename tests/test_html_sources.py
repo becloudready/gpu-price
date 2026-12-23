@@ -69,6 +69,16 @@ def test_civo_per_gpu_from_instance_price_and_commitments_ignored():
     assert min(x.price_per_gpu_hour_usd for x in by(o, gpu_model="H100")) == 2.99   # not a discounted commitment rate
 
 
+def test_civo_storage_and_nvme_in_one_cell_since_dec_2026():
+    """Regression: Civo merged "200GB" + "NVMe" into "200GB NVMe", so no row matched and the job failed for days."""
+    o = civo.parse(page("civo_2026-12"))
+    assert len(o) == 20
+    h8 = one(o, gpu_model="H100", gpu_count=8)
+    assert h8.instance_price_usd_per_hour == 23.92 and h8.price_per_gpu_hour_usd == 2.99 and h8.local_storage_tb == 1.5
+    assert one(o, gpu_model="L40S", gpu_count=1).price_per_gpu_hour_usd == 1.29
+    assert min(x.price_per_gpu_hour_usd for x in by(o, gpu_model="L40S")) == 1.29    # not the 36-month commitment ($0.89)
+
+
 def test_koyeb_badge_not_mistaken_for_gpu_name():
     o = koyeb.parse(page("koyeb"))
     assert not by(o, gpu_model="Popular") and all("Popular" not in x.instance_type for x in o)
