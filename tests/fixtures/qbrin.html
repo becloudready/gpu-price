@@ -1,0 +1,361 @@
+GPU pricing · Saver, Reliable and fixed-price jobs · Qbrin Cloud
+Skip to content
+Qbrin
+How it works
+Pricing
+Docs
+Uptime ledger
+Sign in
+Create account
+How it works
+Pricing
+Docs
+Uptime ledger
+More
+Fixed-price jobs
+Compare my bill
+Security
+Sign in
+Pricing
+Pay for the minutes your GPU runs.
+Nothing else.
+Prepaid credits, billed per minute, no contract.
+Start-up, GPUs that don't start, recovery time and anything past your budget cap are never billed.
+Join the waitlist
+Estimate a job
+Indicative H100 rate
+$2.49
+per GPU-hour · billed per minute · pay in USD, EUR, GBP or INR ·
+every GPU price
+How one job is billed
+8 × H100 · Saver · example
+Example job, step by step, with what was billed
+Step
+Time
+Billing
+Start-up · boot and setup
+6 min
+$0.00
+Your training
+9h 12m
+Billed
+Spot GPU reclaimed · credited back
+3 min
+$0.00
+Healthy GPU from your checkpoint · start-up
+5 min
+$0.00
+Your training
+6h 30m
+Billed
+You pay for running minutes only
+15h 42m ·
+$312.74
+Example. Timeline not to scale. Priced at today's H100 Saver rate for 8 GPUs.
+Three ways to run
+Pick the trade-off. The billing rules come with all three.
+Every tier gets per-minute billing, a hard budget cap and the same never-billed minutes. You choose between the lowest price and the fewest interruptions, or one price for a finished job.
+Reliable
+For longer runs and deadlines
+from
+$3.29
+/ GPU-hour
+H100 80GB · billed per minute
+Estimated rate
+Avoid spot interruptions on longer runs
+Same per-minute billing, budget cap and never-billed rules as Saver
+Save checkpoints to protect your work if a machine fails
+Best for
+Deadlines and long evaluations
+Join the waitlist
+Saver
+Interruptible
+Spot GPU capacity
+from
+$2.49
+/ GPU-hour
+H100 80GB · billed per minute
+Estimated rate
+Billed by the minute once your GPU is ready
+If a Saver GPU is reclaimed, billing stops at its last health signal
+Start-up and recovery minutes are never billed
+Best for
+Training that saves checkpoints
+Join the waitlist
+Fixed price
+Price set before you start, retries included
+from
+$29.00
+/ job
+LoRA fine-tune · 8B example quote
+Quote shown before you start
+One price for the finished job, not an hourly meter
+LoRA fine-tunes, batch LLM inference and image batches
+Every retry and recovery is included in the quote
+Best for
+Repeatable jobs with a known output
+Get a quote
+Prices shown for H100 80GB. Every GPU is in the
+rate card
+.
+Calculator
+Estimate your job.
+Pick a tier, a GPU and how long it runs. The estimate counts running minutes only; start-up and recovery minutes are never added.
+Tier
+Saver
+$2.49/h
+Reliable
+$3.29/h
+GPU
+RTX 5090
+L40S
+A100 80GB
+H100 80GB
+H200 141GB
+B200 180GB
+GPUs per job
+1
+2
+4
+8
+How long it runs
+h
+1 h
+1 week
+2 weeks
+72 h · 3 days
+Hard budget cap
+(USD, optional)
+$
+When the job reaches this amount we stop the GPU. Billing never passes it.
+Fine-tuning an 8B model? As a
+fixed-price job
+the example quote is
+$29.00
+for the finished job.
+Your estimate
+Saver
+Qbrin total · Saver · 8 × H100 80GB · 72 h
+$1,434.24
+8 × H100 80GB × 72 h ×
+$2.49
+/GPU-h =
+$1,434.24
+Billed per minute:
+$0.332
+per minute for 8 GPUs
+AWS reference for equal GPU time
+$3,962.88
+Azure reference for equal GPU time
+$7,079.04
+No cap set
+Add a cap and we stop the GPU before the job passes it.
+To start it you need
+$21.92
+in credits: one hour of this GPU plus the $2.00 safety balance.
+Join the waitlist
+The console confirms your rate before launch. Reference prices use Nov 2026 H100 rates. Differences in hardware and interruptions can change the total cost of a job.
+Rate card
+Per GPU-hour, billed per minute.
+Indicative
+Exact prices show in the console before you launch
+USD $
+EUR €
+GBP £
+INR ₹
+Price per GPU-hour by GPU and tier, with the hyperscaler benchmark
+GPU
+Memory
+Saver
+Reliable
+H100 reference rates
+RTX 5090
+32 GB
+$1.16
+$1.79
+Not published
+L40S
+48 GB
+$1.26
+$1.39
+Not published
+A100 80GB
+80 GB
+$1.66
+$2.09
+Not published
+H100 80GB
+80 GB
+$2.49
+$3.29
+AWS
+$6.88
+· Azure
+$12.29
+H200 141GB
+141 GB
+$4.19
+$4.39
+Not published
+B200 180GB
+180 GB
+$7.39
+$9.79
+Not published
+Prices are per GPU-hour, billed per minute. Indicative rates are estimates and do not guarantee availability. H100 reference rates are historical examples from Nov 2026. Actual costs depend on the region, hardware and interruptions. Need 8–64 GPUs for a fixed term?
+Request a cluster
+.
+Fixed-price jobs
+Know the price before you start.
+For common jobs we quote one price up front. Describe the job, and the price doesn't move.
+Get a quote
+Fixed-price job templates with example prices and run times
+Template
+What you get
+Example price
+Example run time
+LoRA fine-tune
+Llama, Qwen, Mistral and similar, quoted up to 70B
+A trained LoRA adapter for your base model, with the training log.
+$29.00
+8B model, 40,000 examples, 2 epochs
+about 9.5 h
+on 1× RTX 5090
+Batch LLM inference
+Your prompts through an open model
+An output for every prompt in your file, handed back when the batch is done.
+$29.00
+8B model, 100M tokens in, 20M tokens out
+about 7.5 h
+on 1× RTX 5090
+Image batch
+SDXL or Flux
+An image for every prompt, handed back when the batch is done.
+$19.00
+20,000 Flux images
+about 11 h
+on 1× L40S
+Something else
+Another model or pipeline
+Tell us the job and the deadline. An engineer prices it and replies by email.
+Get a quote
+Shown in your quote
+Your own code
+PyTorch, vLLM, ComfyUI or Jupyter template
+Run it yourself on a Saver or Reliable GPU, with SSH access and your files in the Vault.
+Per minute
+rate card above
+Your code
+Quote shown before you start. Every retry and recovery is included.
+Example prices come from our quote engine with today's GPU prices. Your quote depends on your job.
+Zero-waste billing
+What you will never be charged for
+Hourly GPU clouds keep the clock running while a GPU boots or after it is reclaimed. Qbrin bills the minutes your GPU runs, and nothing around them.
+01
+Start-up
+Billing starts at the GPU's first health signal. Booting and setup are never billed.
+Billed
+$0.00
+02
+GPUs that don't start
+If a GPU doesn't finish starting, nothing is charged. Billing only begins at the GPU's first health signal.
+Billed
+$0.00
+03
+Recovery time
+If a Saver GPU is reclaimed or a GPU stops sending health signals, the minutes after its last signal are credited back.
+Billed
+$0.00
+04
+Anything past your budget cap
+Set a hard dollar limit on a job. We stop the GPU before the bill can pass it.
+Billed
+$0.00
+05
+Time after you stop
+Billing ends when the GPU is released. No hourly rounding, no monthly fee.
+Billed
+$0.00
+Built-in commitment: runtime that should not have been billed is credited back automatically, as runtime credits.
+Each job shows its billed and not-billed minutes, line by line, in the console. No ticket needed.
+See every recovery on the ledger
+Billing
+Prepaid credits with hard limits.
+Top up like a phone plan. Every job can have a cap, and your balance never goes below zero.
+Manage credits
+Prepaid credits
+Card top-ups are opening soon. Until then we send a payment link or invoice, and add the credits as soon as it clears
+Top up any time
+GPU time comes off your balance by the minute
+Tax is shown at checkout where it applies
+Safety limits
+Hard budget cap on any job
+Auto-pause below
+$2.00
+: running GPUs stop before your balance can go negative
+Email alerts at 20% and 5% of your last top-up
+New accounts start with a $50 monthly limit, lifted after the first paid top-up
+No surprise bills, no debt
+Receipts
+Every job shows billed and not-billed minutes, and what is left of its budget
+A statement of every charge and credit in Billing & credits
+Recovery credits listed next to the minutes they cover
+Coming soon
+Teams & volume
+Committed spend and reserved capacity for teams are coming later. Need 8–64 GPUs for a fixed term today? Ask for a cluster.
+Talk to us
+Questions
+Short answers.
+Read the docs
+Why is it cheaper?
+Saver is our spot tier: Qbrin GPUs priced lower because a Saver GPU can be reclaimed. If that happens, billing stops at the GPU's last health signal, any minutes after it are credited back, and managed jobs resume from their latest checkpoint on a healthy GPU. Reliable GPUs are reserved for your job, aren't reclaimed, and cost more.
+What if no Saver GPU is free?
+You see what's available before you launch. If no Saver GPU is free in the region you chose, choose Reliable or set the region to Any region. Nothing is charged until a GPU is up and sending health signals.
+Is there a minimum?
+No minimum hours, monthly fee or contract. Billing is per minute. To launch, your balance needs to cover one hour of the GPU plus the $2.00 safety balance.
+What happens when my balance runs low?
+We email you at 20% and 5% of your last top-up. If your balance drops below $2.00, we pause running GPUs so you never go negative. Add credits to continue.
+Raw GPUs are opening soon. Join the waitlist.
+Work email
+Company or project (optional)
+Website
+Join the waitlist
+Qbrin Cloud · GPU runtime
+Spot prices. Reserved reliability.
+Compare GPU rates and request a fixed-price quote for your next job.
+Create account
+See pricing
+Qbrin
+GPU rentals and managed jobs with prepaid credits.
+Product
+How it works
+Pricing
+Fixed-price jobs
+Compare my bill
+Clusters
+Uptime ledger
+Developers
+Quickstart
+Console
+Benchmarks
+Savings method
+Compare clouds
+Discord
+[invite URL]
+Reddit
+[reddit URL]
+Company
+About
+Security
+Founding customers
+Contact
+Legal
+Terms
+Privacy
+Data processing
+Acceptable use
+Subprocessors
+Credits policy
+Cookies
+© 2026 Qbrin · qbrin.cloud · Prices in USD, EUR, GBP and INR
+hello@qbrin.cloud

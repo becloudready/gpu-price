@@ -19,6 +19,7 @@ workflow exists to catch changes.
 | together | html | together.ai/pricing, "GPU Clusters" table | HGX nodes (8 GPUs); on-demand and preemptible (spot). The "Dedicated Inference" table is a different product and is ignored |
 | jarvislabs | html | jarvislabs.ai/pricing | 1-GPU instances; on-demand and spot |
 | spheron | html (aggregator) | spheron.network/pricing, "Live marketplace rates" | cheapest live per-GPU rate per model across Spheron's upstream providers, so it moves with inventory; on-demand and spot; "Last known" rows kept as out_of_stock; "Reserve" rows skipped |
+| qbrin | html | qbrin.cloud/pricing, "Rate card" | indicative per-GPU-hour rates (page says exact prices show in the console and has a waitlist button); Saver (interruptible) = spot, Reliable = on_demand; the AWS/Azure reference column and fixed-price job quotes are ignored |
 | civo | html | civo.com/pricing | on-demand only; commitment prices ignored |
 | koyeb | html | koyeb.com/pricing | GPU memory not on the page; set only where the SKU fixes it (A100 left blank, so a vram null-rate warning is expected) |
 | thundercompute | html | thundercompute.com/pricing | only Thunder's own table; the hero comparison with competitors' prices is ignored |

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Callable, Optional
 
-from gpuprice.sources import (civo, cloudgpu, coreweave, gpuhunt, jarvislabs, koyeb, linode, lium, runcrate, runpod, shadeform,
+from gpuprice.sources import (civo, cloudgpu, coreweave, gpuhunt, jarvislabs, koyeb, linode, lium, qbrin, runcrate, runpod, shadeform,
                               spheron, thundercompute, together, verda, vultr)
 
 
@@ -50,7 +50,7 @@ def build() -> dict[str, Job]:
     # Public pricing pages (HTML). Fragile by nature: each parser raises LayoutChanged when its
     # anchor text disappears, and min_rows catches a table that silently shrinks.
     for name, mod, min_rows in [("coreweave", coreweave, 8), ("together", together, 4), ("jarvislabs", jarvislabs, 6),
-                                ("civo", civo, 8), ("koyeb", koyeb, 10), ("thundercompute", thundercompute, 3)]:
+                                ("civo", civo, 8), ("koyeb", koyeb, 10), ("thundercompute", thundercompute, 3), ("qbrin", qbrin, 6)]:
         jobs[name] = Job(name, mod.fetch, min_rows, "html")
     # Spheron is a marketplace (cheapest live rate per model), so it is an aggregator row, not a list price.
     jobs["spheron"] = Job("spheron", spheron.fetch, 6, "aggregator")
