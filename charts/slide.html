@@ -70,6 +70,29 @@ function hbars() {
   });
 }
 
+function movers() {
+  const [, c] = canvas(760);
+  const top = Math.max(...S.bars.map((b) => Math.abs(b.value)));
+  const fill = (tone) => { const g = c.createLinearGradient(0, 0, 1000, 0); g.addColorStop(0, TONE[tone][1]); g.addColorStop(1, TONE[tone][0]); return g; };
+  new Chart(c, {
+    type: "bar",
+    data: { labels: S.bars.map((b) => b.label), datasets: [{ data: S.bars.map((b) => b.value), borderRadius: 18, borderSkipped: false, barPercentage: 0.5, backgroundColor: S.bars.map((b) => fill(b.tone)) }] },
+    options: { indexAxis: "y", layout: { padding: { left: 10, right: 10, top: 10 } }, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { display: false, min: -top * 1.5, max: top * 1.9 }, y: { display: false } } },
+    plugins: [{ id: "labels", afterDatasetsDraw(ch) {
+      c.save();
+      ch.getDatasetMeta(0).data.forEach((b, i) => {
+        const r = S.bars[i], up = r.value > 0;
+        c.fillStyle = "#cbd5e1"; c.font = "500 27px Inter"; c.textAlign = "left"; c.fillText(r.label + "   " + r.sub, 24, b.y - 38);
+        c.fillStyle = "#fff"; c.font = "800 44px Inter"; c.textAlign = up ? "left" : "right";
+        c.shadowColor = TONE[r.tone][0]; c.shadowBlur = 18; c.fillText(r.text, b.x + (up ? 18 : -18), b.y + 15);
+      });
+      const x0 = ch.scales.x.getPixelForValue(0);
+      c.shadowBlur = 0; c.strokeStyle = "#64748b"; c.lineWidth = 3; c.beginPath(); c.moveTo(x0, ch.chartArea.top); c.lineTo(x0, ch.chartArea.bottom); c.stroke();
+      c.restore(); } }],
+  });
+}
+
 function month() {
   document.body.insertAdjacentHTML("beforeend", `<div class="big">` +
     S.items.map((it, i) => `<div class="l" style="${i ? "margin-top:56px" : ""}">${esc(it.label)}</div><div class="n ${it.tone}">${esc(it.text)}</div>`).join("") +
@@ -103,6 +126,6 @@ function trend() {
 window.addEventListener("error", (e) => console.error("SLIDE_ERROR " + e.message));
 Promise.all([document.fonts.load("800 62px Inter"), document.fonts.load("500 28px Inter")]).then(() => {
   frame();
-  ({ bars, hbars, month, trend }[S.kind] || (() => { throw new Error("unknown slide kind " + S.kind); }))();
+  ({ bars, hbars, movers, month, trend }[S.kind] || (() => { throw new Error("unknown slide kind " + S.kind); }))();
 }).catch((e) => console.error("SLIDE_ERROR " + e.message));
 </script>

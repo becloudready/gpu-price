@@ -164,6 +164,14 @@ def named_events(g: dict, skip: set | frozenset = frozenset()) -> list[dict]:
                   key=lambda e: -abs(e["to"] - e["from"]))
 
 
+def mover_events(a: dict, limit: int = 6) -> list[dict]:
+    """The week's biggest flagship price moves, one per provider and GPU, for a chart. Moves of BIG_MOVE_PCT or more
+    are left out: they are published as warnings to check, not as news."""
+    out = [e for name, g in a["gpus"].items() if name in FLAGSHIP for e in named_events(g)
+           if MOVE_PCT <= abs(e["pct"]) < BIG_MOVE_PCT]
+    return sorted(out, key=lambda e: -abs(e["pct"]))[:limit]
+
+
 def action(g: dict, skip: set | frozenset = frozenset()) -> float:
     ev = [abs(e["pct"]) for e in named_events(g, skip)]
     chg = abs(g["change_pct"] or 0)

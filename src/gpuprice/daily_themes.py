@@ -12,7 +12,7 @@ slides as a PDF (LinkedIn document carousel) and <chip>.json with a narrative an
 caption, and the X post: one long post with up to 3 images (x_post) and a reply carrying the links (x_reply). The sanity checks of daily_post apply.
 
 The daily workflow runs it with --latest daily/latest.json after daily_post: the set is added as latest.json's
-"carousel" field (null on days the weekly thread should be posted instead).
+"carousel" field (null only when the day's data is not ok or the set fails its checks).
 """
 
 from __future__ import annotations
@@ -31,18 +31,15 @@ CHIPS = ["H100", "H200", "B200"]  # rotated daily
 TREND_CHIPS = {"B200": "#FF4D8D", "H200": "#FFB020", "H100": "#22D3EE", "A100 80GB": "#8B5CF6"}  # colours on dark
 TREND_DAYS = 56
 MIN_TREND = 4  # providers listed at both ends before a trend line is drawn
-BIG_DAY_PCT = 3.0  # a one-day like-for-like median move this large on a charted GPU beats the rotation
 HOURS = 730  # in a month
+POLL_GPUS = 8  # the cluster size in the poll style
 NIGHT, GREY = "#0B1020", "#CBD5E1"
 CAVEAT = "Published list prices. Networking, storage, support and minimum order differ between companies."
 
 
 def pick_chip(data: dict, day: str, end: str | None = None) -> str:
-    """"weekly" (the existing thread) on the day the market moves, otherwise the chips in turn. The test is the
-    like-for-like median against the previous day, so one move preempts the rotation once, not for a week."""
-    gpus = dp.analyse(data, end, window=1)["gpus"]
-    if any(abs(gpus[g]["change_pct"] or 0) >= BIG_DAY_PCT for g in dp.CHART_GPUS if g in gpus):
-        return "weekly"
+    """The chips in turn, by date. Market moves no longer replace the day's post (they tripped on 9 of 14 days and
+    made every post the same weekly chart); they are the "moves" style and a line in the other styles."""
     return CHIPS[date.fromisoformat(day).toordinal() % len(CHIPS)]
 
 
@@ -275,6 +272,34 @@ def slides_for(a: dict, data: dict, chip: str, with_trend: bool = True) -> list[
                                 "expensive. List prices, before any discount.",
                    "alt": f"Monthly cost of one {chip}: {month(low)} against {month(high)}."})
 
+    movers = dp.mover_events(a, 6)
+    if len(movers) >= 3:
+        rows = [{"label": f"{e['name']} {e['gpu']}", "value": round(e["pct"], 1), "text": f"{e['pct']:+.0f}%",
+                 "sub": f"{dp.money(e['from'])} to {dp.money(e['to'])}", "tone": "high" if e["pct"] > 0 else "low"} for e in movers]
+
+        def draw_movers():
+            fig = _canvas("Biggest price\nmoves this week", "Change in listed price, last 7 days\nUp = costs more", end)
+            ax = fig.add_axes((0.06, 0.15, 0.88, 0.57))
+            top = max(abs(r["value"]) for r in rows)
+            for i, r in enumerate(reversed(rows)):
+                ax.barh(i, r["value"], 0.6, color=dp.ORANGE if r["value"] > 0 else dp.AZURE)
+                ax.text(r["value"] + (top * 0.03 if r["value"] > 0 else -top * 0.03), i, r["text"], va="center",
+                        ha="left" if r["value"] > 0 else "right", fontsize=20, fontweight="bold", color=dp.INK)
+                ax.text(0, i + 0.42, f"{r['label']}  {r['sub']}", fontsize=13, color=dp.MUTED, va="bottom")
+            ax.axvline(0, color=GREY, lw=2)
+            ax.set_xlim(-top * 1.35, top * 1.35)
+            ax.set_ylim(-0.6, len(rows) - 0.1)
+            ax.axis("off")
+            return fig
+
+        slides.append({"key": "movers", "draw": draw_movers,
+                       "spec": {"kind": "movers", "title": ["Biggest price", "moves this week"], "accents": ["moves"],
+                                "sub": ["Change in listed price, last 7 days", "Up = costs more"], "footer": foot, "bars": rows},
+                       "narrative": "Biggest price moves this week: " + ", ".join(
+                           f"{r['label']} {r['text']}" for r in rows[:3]) + ".",
+                       "alt": "Bars showing the change in listed price over 7 days: " + ", ".join(
+                           f"{r['label']} {r['text']} ({r['sub']})" for r in rows) + "."})
+
     series = trend_series(data, end) if with_trend else []
     if len(series) >= 2:
         summary = ", ".join(f"{s['chip'].split()[0]} {change_word(s['pct'])}" for s in series)
@@ -314,6 +339,10 @@ def copy_context(a: dict, data: dict, chip: str, today: str) -> dict:
             "trend": [(x["chip"].split()[0], change_word(x["pct"])) for x in series],
             "weeks": round((date.fromisoformat(a["end"]) - first).days / 7) if first else 0,
             "same": min((x["n"] for x in series), default=0),
+            "movers": [{"name": e["name"], "gpu": e["gpu"], "from": dp.money(e["from"]), "to": dp.money(e["to"]),
+                        "pct": f"{e['pct']:+.0f}%", "arrow": "▲" if e["pct"] > 0 else "▼"} for e in dp.mover_events(a, 5)],
+            "poll_n": POLL_GPUS, "poll_low": month(low * POLL_GPUS), "poll_typ": month(f["typical"] * POLL_GPUS),
+            "poll_high": month(high * POLL_GPUS),
             "also": [(c, dp.money(a["gpus"][c]["cheapest"]), dp.provider_name(a["gpus"][c]["cheapest_provider"]))
                      for c in CHIPS if c != chip and c in a["gpus"]]}
 
@@ -451,22 +480,20 @@ def attach(latest: Path, data: dict, public_base: str, renderer: str = "matplotl
     if res.get("ok"):
         today = res["date"]
         chip = pick_chip(data, today, res["data_date"])
-        note = "no carousel: market moved today, post the weekly thread"
-        if chip != "weekly":
-            folder = f"carousel/{today}"
-            made = build(data, chip, today, latest.parent / folder, res["data_date"], renderer)
-            note = f"no carousel: {made['reason']}"
-            if made["ok"]:
-                base = f"{public_base.rstrip('/')}/{folder}"
-                slides = [{"image_url": f"{base}/{s['file']}", "alt": s["alt"]} for s in made["slides"]]
-                res["carousel"] = {
-                    "chip": chip, "slides": slides, "pdf_url": f"{base}/{made['pdf']}",
-                    "pdf_title": f"{chip} rental prices, {dp.day_label(today)}",
-                    "thumbnail_url": slides[0]["image_url"], "linkedin_text": made["linkedin_text"],
-                    "style": made["style"], "x_post": made["x_post"],  # one post carrying all slides
-                    "x_short": made["x_short"], "x_reply": made["x_reply"],  # second post: the links, text only
-                }
-                note = f"carousel: {chip}, {len(slides)} slides, drawn with {made['renderer']}"
+        folder = f"carousel/{today}"
+        made = build(data, chip, today, latest.parent / folder, res["data_date"], renderer)
+        note = f"no carousel: {made['reason']}"
+        if made["ok"]:
+            base = f"{public_base.rstrip('/')}/{folder}"
+            slides = [{"image_url": f"{base}/{s['file']}", "alt": s["alt"]} for s in made["slides"]]
+            res["carousel"] = {
+                "chip": chip, "slides": slides, "pdf_url": f"{base}/{made['pdf']}",
+                "pdf_title": f"{chip} rental prices, {dp.day_label(today)}",
+                "thumbnail_url": slides[0]["image_url"], "linkedin_text": made["linkedin_text"],
+                "style": made["style"], "x_post": made["x_post"],  # one post carrying all slides
+                "x_short": made["x_short"], "x_reply": made["x_reply"],  # second post: the links, text only
+            }
+            note = f"carousel: {chip}, {len(slides)} slides, drawn with {made['renderer']}"
     latest.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     return note
 
@@ -488,9 +515,6 @@ def main() -> int:
         print(attach(Path(args.latest), data, args.public_base, args.renderer))
         return 0
     chip = args.chip or pick_chip(data, args.date, args.end)
-    if chip == "weekly":
-        print("market moved today: use the weekly thread (gpuprice.daily_post)")
-        return 0
     res = build(data, chip, args.date, Path(args.out_dir), args.end, args.renderer)
     print(f"ok    {chip}: {len(res['slides'])} slides" if res["ok"] else f"FAIL  {chip}: {res['reason']}")
     return 0

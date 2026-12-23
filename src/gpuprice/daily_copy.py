@@ -1,8 +1,8 @@
 """Daily X post copy: one long post (paid X account) plus a reply that carries the links.
 
 The post is rotated so no two days read alike:
-  * style: which angle leads (question, ranking, line chart, big names vs the rest, monthly cost) and which
-    charts go with it. Five styles against three chips means the same chip/style pair repeats every 15 days.
+  * style: which angle leads (question, ranking, line chart, big names vs the rest, monthly cost, what moved, a poll) and which
+    charts go with it. Seven styles against three chips means the same chip/style pair repeats every 21 days.
   * variant: which of three wordings of that style is used, so the same pair reads differently the next time.
 Both are a pure function of the date, so a rerun of the same day produces the same post.
 
@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from datetime import date
 
-STYLES = ["question", "ranking", "line", "bigcloud", "month"]
+STYLES = ["question", "ranking", "line", "bigcloud", "month", "moves", "poll"]  # 7 is coprime with the 3 chips
 VARIANTS = 3
 LONG_LIMIT = 1500  # characters; X Premium allows far more, this keeps the post a quick read
 
@@ -24,9 +24,11 @@ STYLE_SLIDES = {
     "line": ["trend", "ranking", "range"],
     "bigcloud": ["big-names", "range", "month"],
     "month": ["month", "ranking", "range"],
+    "moves": ["movers", "trend", "ranking"],
+    "poll": ["month", "range", "ranking"],
 }
 MAX_IMAGES = 3
-NEEDS = {"line": "trend", "bigcloud": "big-names", "ranking": "ranking"}  # style needs this slide, else falls back
+NEEDS = {"line": "trend", "bigcloud": "big-names", "ranking": "ranking", "moves": "movers"}  # style needs this slide, else falls back
 
 TAIL = "Published list prices, on-demand. Networking, storage and minimums differ."
 
@@ -54,7 +56,7 @@ def _pick(options: list[str], variant: int) -> str:
 def compose(style: str, variant: int, c: dict) -> str:
     """The long post. `c` has: chip, article, n, cheap, dear, low, high, typical, ratio, month_low, month_high,
     month_gap, ranking [(name, price)], big (typical or None), other, big_names, premium, trend [(chip, word)],
-    weeks, same (providers compared in trend), day, also [(chip, price, provider)] for the other chips."""
+    weeks, same (providers compared in trend), movers [{name, gpu, from, to, pct, arrow}], poll_n/poll_low/poll_typ/poll_high, day, also [(chip, price, provider)] for the other chips."""
     chip, art = c["chip"], c["article"]
     if style == "ranking":
         hook = _pick([f"Cheapest {chip} rentals right now, ranked:", f"Lowest {chip} prices today ({c['day']}):",
@@ -64,7 +66,7 @@ def compose(style: str, variant: int, c: dict) -> str:
         close = _pick(["Is your provider on this list?", "The full ranking, every provider, is behind the link below.",
                        "Would you move for a lower rate, or is stability worth more?"], variant)
     elif style == "line":
-        hook = _pick(["Zoom out: where have GPU rental prices been heading?", f"{c['weeks']} weeks of GPU rental prices, in one chart:",
+        hook = _pick(["Zoom out: where have GPU rental prices been heading?", f"{c['weeks']} week{'s' if c['weeks'] != 1 else ''} of GPU rental prices, in one chart:",
                       "Are cloud GPU prices moving, or just noise day to day?"], variant)
         body = [f"• {chip_}: {word}" for chip_, word in c["trend"]]
         body += ["", f"Compared like for like: the same {c['same']} companies for the whole period."]
@@ -85,6 +87,22 @@ def compose(style: str, variant: int, c: dict) -> str:
                 f"• Difference: about {c['month_gap']} per chip, per month"]
         close = _pick(["How many GPUs are you running?", "That is before any committed-use or reserved discount.",
                        "Does your budget plan for that spread?"], variant)
+    elif style == "moves":
+        hook = _pick(["What moved in GPU rental prices this week?", f"Price moves in the last 7 days ({c['day']}):",
+                      "Who changed their GPU prices this week?"], variant)
+        body = [f"{m['arrow']} {m['name']} {m['gpu']}: {m['from']} to {m['to']} ({m['pct']})" for m in c["movers"][:5]]
+        if c["trend"]:
+            body += ["", "Typical price, like for like: " + ", ".join(f"{g} {w}" for g, w in c["trend"][:3])]
+        close = _pick(["Any of these hit your bill?", "Moves of 40% or more are held back until checked against the provider's page.",
+                       "Which one surprises you most?"], variant)
+    elif style == "poll":
+        n = c["poll_n"]
+        hook = _pick([f"Quick poll: you need {n} {chip}s for a month. Where do you rent?",
+                      f"Pick one. {n} {chip}s, 24/7, for 30 days:", f"Budget check: {n} {chip}s for a month, three ways to pay:"], variant)
+        body = [f"A) {c['cheap']}: {c['poll_low']}", f"B) The typical company ({c['n']} compared): {c['poll_typ']}",
+                f"C) {c['dear']}: {c['poll_high']}"]
+        close = _pick(["Reply A, B or C, and tell us what would change your pick.", "Which would you choose, and why?",
+                       "A, B or C? The cheapest is not always the answer."], variant)
     else:  # question
         hook = _pick([f"What does it cost to rent {art} {chip} by the hour today?",
                       f"Guess: how far apart are the cheapest and priciest {chip} prices?",
@@ -93,6 +111,9 @@ def compose(style: str, variant: int, c: dict) -> str:
                 f"• Typical across {c['n']} companies: {c['typical']}/hr", f"• The gap: {c['ratio']:.1f}x, or about {c['month_gap']} a month per chip"]
         close = _pick(["Did that surprise you?", "Same chip, same hour, very different bills.", "Which provider are you on?"], variant)
     also = [f"{g} {price} ({name})" for g, price, name in c.get("also", [])]
+    if c.get("movers") and style not in ("moves",) and variant != 1:  # a mover line on most other days
+        m = c["movers"][0]
+        body = [*body, "", f"Biggest move this week: {m['arrow']} {m['name']} {m['gpu']}, {m['from']} to {m['to']} ({m['pct']})"]
     extra = ["", "Also today, cheapest per hour: " + ", ".join(also)] if also else []
     return "\n".join([hook, "", *body, *extra, "", close, "", TAIL])
 

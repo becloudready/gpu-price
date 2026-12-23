@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -19,14 +20,17 @@ def rich(extra=None):
     return daily_data(spec)
 
 
-def test_chips_rotate_daily_and_yield_to_a_market_move():
+def moving():
+    """The synthetic market plus three providers that changed price inside the week."""
+    return rich({("B200", "a"): series((3, 9.0), base=8.0), ("H100", "b"): series((4, 3.3), base=3.1),
+                 ("H200", "c"): series((5, 3.6), base=4.2)})
+
+
+def test_chips_rotate_daily_and_ignore_market_moves():
     assert {th.pick_chip(rich(), f"2026-12-0{d}") for d in (1, 2, 3)} == set(th.CHIPS)
-    one = rich({("H100", "e"): series((7, 6.0), base=3.4)})  # one provider, median unchanged
-    assert th.pick_chip(one, TODAY) != "weekly"
-    today = rich({("H100", p): series((7, 6.0), base=3.0) for p in "abcd"})
-    assert th.pick_chip(today, TODAY) == "weekly"
-    earlier = rich({("H100", p): series((3, 6.0), base=3.0) for p in "abcd"})  # already old news
-    assert th.pick_chip(earlier, TODAY) != "weekly"
+    big = rich({("H100", p): series((7, 6.0), base=3.0) for p in "abcd"})   # median jumps today
+    assert th.pick_chip(big, TODAY) in th.CHIPS                              # no longer replaces the post
+    assert th.build(big, "H100", TODAY, Path("/tmp/unused-gpup-test"), renderer="matplotlib")["style"] in dc.STYLES
 
 
 def test_a_missing_reading_does_not_draw_as_a_price_change():
@@ -43,10 +47,10 @@ def test_premium_wording():
 
 
 def test_every_style_leads_with_its_own_chart():
-    data = rich()
+    data = moving()
     a = dp.analyse(data)
     slides = th.slides_for(a, data, "H100")
-    assert [x["key"] for x in slides] == ["range", "ranking", "big-names", "month", "trend"]
+    assert [x["key"] for x in slides] == ["range", "ranking", "big-names", "month", "movers", "trend"]
     keys = {x["key"] for x in slides}
     for style in dc.STYLES:
         picked = dc.order_slides(slides, style)
@@ -55,19 +59,20 @@ def test_every_style_leads_with_its_own_chart():
 
 
 def test_style_and_wording_rotate_and_are_stable_per_day():
-    days = [f"2026-12-{d:02d}" for d in range(1, 16)]
-    assert {dc.style_for(d)[0] for d in days[:5]} == set(dc.STYLES)               # five days, five styles
+    days = [f"2026-12-{d:02d}" for d in range(1, 22)]
+    assert {dc.style_for(d)[0] for d in days[:7]} == set(dc.STYLES)               # seven days, seven styles
+    assert len({dc.style_for(d) for d in days}) == 21                              # 21 days, 21 distinct style/wording pairs
     assert dc.style_for(days[0]) == dc.style_for(days[0])                          # a rerun gives the same post
-    assert dc.style_for(days[0])[1] != dc.style_for("2026-12-06")[1]               # same style next cycle, new wording
-    assert dc.style_for("2026-12-03", {"range"})[0] == "question"                  # style needing a missing chart falls back
+    assert dc.style_for(days[0])[1] != dc.style_for("2026-12-08")[1]               # same style next cycle, new wording
+    assert all(dc.style_for(d, {"range"})[0] in ("question", "month", "poll") for d in days)                  # style needing a missing chart falls back
 
 
 def test_posts_differ_day_to_day_in_text_and_lead_chart():
-    data = rich()
+    data = moving()
     a = dp.analyse(data)
     ctx = th.copy_context(a, data, "H100", TODAY)
     keys = {x["key"] for x in th.slides_for(a, data, "H100")}
-    days = [f"2026-12-{d:02d}" for d in range(1, 16)]
+    days = [f"2026-12-{d:02d}" for d in range(1, 22)]
     posts, leads = [], []
     for d in days:
         style, variant = dc.style_for(d, keys)
@@ -75,9 +80,9 @@ def test_posts_differ_day_to_day_in_text_and_lead_chart():
         leads.append(dc.STYLE_SLIDES[style][0])
         assert len(posts[-1]) <= dc.LONG_LIMIT and "http" not in posts[-1]
     assert len(set(posts)) == len(days)                                   # no two days identical
-    assert len({p.split("\n")[0] for p in posts}) >= 12                  # nor the opening line
-    assert len(set(leads)) >= 4                                           # lead chart varies
-    assert sum("?" in p for p in posts) >= 10                             # questions are common, not universal
+    assert len({p.split("\n")[0] for p in posts}) >= 18                  # nor the opening line
+    assert len(set(leads)) >= 6                                           # lead chart varies
+    assert 8 <= sum("?" in p.split("\n\n")[-2] for p in posts) < len(posts)   # a question closes most days, not all
 
 
 def test_attach_adds_carousel_and_keeps_the_weekly_post(tmp_path):
@@ -132,7 +137,7 @@ def test_every_slide_has_a_spec_for_the_node_renderer():
     a = dp.analyse(data)
     for chip in th.CHIPS:
         slides = th.slides_for(a, data, chip)
-        assert [s["spec"]["kind"] for s in slides] == ["bars", "hbars", "bars", "month", "trend"]
+        assert [s["spec"]["kind"] for s in slides] == ["bars", "hbars", "bars", "month", "trend"]  # no movers in a flat market
         for s in slides:
             spec = s["spec"]
             assert spec["title"] and spec["sub"] and spec["footer"].startswith("Published prices, ")
