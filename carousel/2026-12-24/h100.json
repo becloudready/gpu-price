@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-24",
+  "data_date": "2026-12-24",
+  "chip": "H100",
+  "ok": true,
+  "reason": null,
+  "style": "month",
+  "variant": 2,
+  "slides": [
+    {
+      "file": "2026-12-24-h100-1-month.png",
+      "narrative": "Run one H100 all month: about $1,500 at the cheapest, $7,300 at the most expensive. List prices, before any discount.",
+      "alt": "Monthly cost of one H100: $1,500 against $7,300."
+    },
+    {
+      "file": "2026-12-24-h100-2-ranking.png",
+      "narrative": "Cheapest H100 rentals: Lium $2.00, Civo $2.49, Koyeb $2.50 an hour. Typical across 26 companies: $3.44.",
+      "alt": "Horizontal bars of the 6 lowest hourly prices for one H100: Lium $2.00, Civo $2.49, Koyeb $2.50, Hyperstack $2.70, RunPod $2.89, Excess Supply $3.00."
+    },
+    {
+      "file": "2026-12-24-h100-3-range.png",
+      "narrative": "Renting one H100 costs $2.00 an hour at Lium and $10.00 at Oracle. Typical across 26 companies: $3.44.",
+      "alt": "Three bars: cheapest $2.00, typical $3.44, most expensive $10.00 per hour for one H100."
+    }
+  ],
+  "pdf": "2026-12-24-h100.pdf",
+  "linkedin_text": "The monthly bill for one H100, depending on where you rent it:\n\nRun one H100 all month: about $1,500 at the cheapest, $7,300 at the most expensive. List prices, before any discount.\n\nCheapest H100 rentals: Lium $2.00, Civo $2.49, Koyeb $2.50 an hour. Typical across 26 companies: $3.44.\n\nRenting one H100 costs $2.00 an hour at Lium and $10.00 at Oracle. Typical across 26 companies: $3.44.\n\nPublished list prices. Networking, storage, support and minimum order differ between companies.\n\nClick through the charts. Live prices:\nhttps://gpuprice.becloudready.com/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_h100\n\nSelling GPU inventory? If you have idle GPU capacity, bare metal GPU clusters or GPU servers to sell or rent out, list them with us. We review every supplier before anything is published:\nhttps://gpuprice.becloudready.com/list-your-gpus?utm_source=linkedin&utm_medium=social&utm_campaign=daily_h100\n\n#GPUCloud #BareMetal #GPUServers",
+  "x_post": "The monthly bill for one H100, depending on where you rent it:\n\n• Lium: $1,500\n• Oracle: $7,300\n• Difference: about $5,800 per chip, per month\n\nBiggest move this week: ▼ Runcrate A100 80GB, $1.73 to $1.16 (-33%)\n\nAlso today, cheapest per hour: H200 $3.00 (Koyeb), B200 $3.69 (Civo)\n\nDoes your budget plan for that spread?\n\nPublished list prices, on-demand. Networking, storage and minimums differ.",
+  "x_short": "The monthly bill for one H100, depending on where you rent it:\n\n• Lium: $1,500\n• Oracle: $7,300\n• Difference: about $5,800 per chip, per month\n\nBiggest move this week: ▼ Runcrate A100 80GB, $1.73 to $1.16 (-33%)\n\nDoes your budget plan for that spread?",
+  "x_reply": "All 30+ GPUs, every provider, updated daily:\nhttps://gpuprice.becloudready.com/?utm_source=x&utm_medium=social&utm_campaign=daily_h100\n\nSelling GPU inventory? List idle GPU capacity, bare metal or GPU servers:\nhttps://gpuprice.becloudready.com/list-your-gpus?utm_source=x&utm_medium=social&utm_campaign=daily_h100",
+  "renderer": "node"
+}
