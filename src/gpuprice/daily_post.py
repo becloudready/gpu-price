@@ -43,7 +43,9 @@ POST_LIMIT = 280
 LONG_LIMIT = 1500  # the single long X post (paid account); the old thread's posts joined must fit
 H100_RANGE = (0.50, 20.0)
 HYPERSCALERS = {"aws", "azure", "gcp", "oracle"}
-SITE = "https://gpuprice.becloudready.com"
+SITE = "https://labagent.dev"  # where the posts link: GPU price pages moved here from gpuprice.becloudready.com
+PRICES = f"{SITE}/gpus"  # the live GPU price home page
+DATA_SITE = "https://gpuprice.becloudready.com"  # still serves the /data feed the posts are built from
 REPO = "https://github.com/becloudready/gpu-price"
 DEFAULT_PUBLIC_BASE = "https://raw.githubusercontent.com/becloudready/gpu-price/weekly-charts"
 
@@ -369,7 +371,7 @@ def last_post(gpu: dict | None = None, rng: random.Random | None = None) -> str:
     if gpu:
         main = pick(rng, LAST_GPU).format(gpu=gpu["gpu"], p=gpu["providers"], url=gpu_url(gpu["gpu"]))
     else:
-        main = pick(rng, LAST_HOME).format(url=SITE)
+        main = pick(rng, LAST_HOME).format(url=PRICES)
     return f"{main}\n\n{pick(rng, CONTRIBUTE).format(repo=REPO)}"
 
 
@@ -423,7 +425,7 @@ def check_thread(posts: list[str]) -> str | None:
     for i, p in enumerate(posts):
         if len(p) > POST_LIMIT:
             return f"post {i + 1} is {len(p)} characters"
-        has_url = "http" in p or "becloudready" in p
+        has_url = "http" in p or "becloudready" in p or "labagent.dev" in p
         if i < len(posts) - 1 and has_url:
             return f"post {i + 1} contains a URL"
     if SITE not in posts[-1]:
@@ -502,7 +504,7 @@ def draw_chart(a: dict, path: Path) -> None:
                         Line2D([0], [0], color=INK, linestyle=(0, (4, 3)), linewidth=1.4, label="Median")],
                loc="lower left", bbox_to_anchor=(0.03, 0.78 / height), ncol=4, frameon=False, fontsize=10.5,
                labelcolor=INK, columnspacing=1.6, handlelength=2.2)
-    fig.text(0.03, 0.3 / height, "gpuprice.becloudready.com", fontsize=12.5, fontweight="bold", color=ORANGE,
+    fig.text(0.03, 0.3 / height, "labagent.dev/gpus", fontsize=12.5, fontweight="bold", color=ORANGE,
              ha="left", va="center")
     fig.savefig(path, facecolor="white")
     plt.close(fig)
@@ -542,7 +544,7 @@ def build(data: dict, today: str, public_base: str, out_dir: Path, end: str | No
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", default=f"{SITE}/data/trends/daily.json")
+    ap.add_argument("--input", default=f"{DATA_SITE}/data/trends/daily.json")
     ap.add_argument("--out-dir", default="daily")
     ap.add_argument("--public-base", default=DEFAULT_PUBLIC_BASE)
     ap.add_argument("--date", default=datetime.now(timezone.utc).strftime("%Y-%m-%d"))

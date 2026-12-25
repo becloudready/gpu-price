@@ -119,7 +119,7 @@ def chart(a: dict, path: Path):
     ax.legend(handles=[Patch(color=AZURE, label="Neo and specialist clouds (median)"),
                        Patch(color=ORANGE, label="Hyperscalers: AWS, Azure, Google Cloud, Oracle (median)")],
               loc="upper center", bbox_to_anchor=(0.45, -0.07), ncol=2, frameon=False, fontsize=10.5, labelcolor=INK)
-    fig.text(0.04, 0.025, "gpuprice.becloudready.com  |  List prices, single GPU-hour, on-demand. Not a quote.",
+    fig.text(0.04, 0.025, "labagent.dev/gpus  |  List prices, single GPU-hour, on-demand. Not a quote.",
              fontsize=9.5, color=MUTED, ha="left")
     fig.subplots_adjust(left=0.2, right=0.97, top=0.80, bottom=0.17)
     fig.savefig(path, facecolor="white")
@@ -160,7 +160,7 @@ def report(a: dict) -> str:
     if a["broken"]:
         lines += [f"Left out of week-over-week figures because their data source changed during the window: "
                   f"{', '.join(name(p) for p in a['broken'])}.", ""]
-    lines += ["Live prices, trends and a cost calculator: https://gpuprice.becloudready.com", ""]
+    lines += ["Live prices, trends and a cost calculator: https://labagent.dev/gpus", ""]
     return "\n".join(lines)
 
 

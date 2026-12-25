@@ -79,7 +79,7 @@ def test_daily_broad_repricer_gets_one_post_and_thread_shape():
     assert 5 <= len(posts) <= 7 and sum("listed on-demand prices changed on 4 GPUs" in p for p in posts) == 1
     assert dp.check_thread(posts) is None
     assert all(len(p) <= 280 for p in posts)
-    assert all("http" not in p and "becloudready" not in p for p in posts[:-1]) and "https://gpuprice.becloudready.com" in posts[-1]
+    assert all("http" not in p and "becloudready" not in p for p in posts[:-1]) and "https://labagent.dev" in posts[-1]
     assert posts[0].startswith("GPU prices this week:") and "Key moves:" in posts[0]
 
 
@@ -122,7 +122,7 @@ def test_last_post_deep_links_to_lead_gpu_with_utm_and_fits_limit():
     last = posts[-1]
     assert "/gpu/" in last and "utm_source=x" in last and "utm_campaign=daily_thread" in last
     assert len(last) <= dp.POST_LIMIT and not any("http" in p for p in posts[:-1])
-    assert dp.gpu_url("A100 80GB").startswith("https://gpuprice.becloudready.com/gpu/a100?")
+    assert dp.gpu_url("A100 80GB").startswith("https://labagent.dev/gpu/a100?")
 
 
 def test_variation_delay_and_contribution_ask():
