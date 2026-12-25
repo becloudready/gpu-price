@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-25",
+  "data_date": "2026-12-25",
+  "chip": "H200",
+  "ok": true,
+  "reason": null,
+  "style": "moves",
+  "variant": 2,
+  "slides": [
+    {
+      "file": "2026-12-25-h200-1-movers.png",
+      "narrative": "Biggest price moves this week: Lium H100 -28%, Runcrate B200 +24%, Runcrate H200 -22%.",
+      "alt": "Bars showing the change in listed price over 7 days: Lium H100 -28% ($2.75 to $1.99), Runcrate B200 +24% ($8.58 to $10.60), Runcrate H200 -22% ($6.23 to $4.85), Runcrate A100 80GB +10% ($1.43 to $1.58), Runcrate B300 -8% ($12.87 to $11.80), Lium B300 -7% ($7.50 to $7.00)."
+    },
+    {
+      "file": "2026-12-25-h200-2-trend.png",
+      "narrative": "How rental prices moved over recent weeks: B200 up 14%, H200 no change, H100 up 15%, A100 no change. Compares only companies listed for the whole period.",
+      "alt": "Line chart of typical rental prices: B200 up 14%, H200 no change, H100 up 15%, A100 no change."
+    },
+    {
+      "file": "2026-12-25-h200-3-ranking.png",
+      "narrative": "Cheapest H200 rentals: Koyeb $3.00, Civo $3.49, Lium $3.74 an hour. Typical across 19 companies: $5.22.",
+      "alt": "Horizontal bars of the 6 lowest hourly prices for one H200: Koyeb $3.00, Civo $3.49, Lium $3.74, Excess Supply $4.00, BoostRun $4.25, Qbrin $4.39."
+    }
+  ],
+  "pdf": "2026-12-25-h200.pdf",
+  "linkedin_text": "Who changed their GPU prices this week?\n\nBiggest price moves this week: Lium H100 -28%, Runcrate B200 +24%, Runcrate H200 -22%.\n\nHow rental prices moved over recent weeks: B200 up 14%, H200 no change, H100 up 15%, A100 no change. Compares only companies listed for the whole period.\n\nCheapest H200 rentals: Koyeb $3.00, Civo $3.49, Lium $3.74 an hour. Typical across 19 companies: $5.22.\n\nPublished list prices. Networking, storage, support and minimum order differ between companies.\n\nClick through the charts. Live prices:\nhttps://gpuprice.becloudready.com/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_h200\n\nSelling GPU inventory? If you have idle GPU capacity, bare metal GPU clusters or GPU servers to sell or rent out, list them with us. We review every supplier before anything is published:\nhttps://gpuprice.becloudready.com/list-your-gpus?utm_source=linkedin&utm_medium=social&utm_campaign=daily_h200\n\n#GPUCloud #BareMetal #GPUServers",
+  "x_post": "Who changed their GPU prices this week?\n\n▼ Lium H100: $2.75 to $1.99 (-28%)\n▲ Runcrate B200: $8.58 to $10.60 (+24%)\n▼ Runcrate H200: $6.23 to $4.85 (-22%)\n▲ Runcrate A100 80GB: $1.43 to $1.58 (+10%)\n▼ Runcrate B300: $12.87 to $11.80 (-8%)\n\nTypical price, like for like: B200 up 14%, H200 no change, H100 up 15%\n\nAlso today, cheapest per hour: H100 $1.99 (Lium), B200 $3.69 (Civo)\n\nWhich one surprises you most?\n\nPublished list prices, on-demand. Networking, storage and minimums differ.",
+  "x_short": "Who changed their GPU prices this week?\n\n▼ Lium H100: $2.75 to $1.99 (-28%)\n▲ Runcrate B200: $8.58 to $10.60 (+24%)\n▼ Runcrate H200: $6.23 to $4.85 (-22%)\n▲ Runcrate A100 80GB: $1.43 to $1.58 (+10%)\n▼ Runcrate B300: $12.87 to $11.80 (-8%)\n\nWhich one surprises you most?",
+  "x_reply": "All 30+ GPUs, every provider, updated daily:\nhttps://gpuprice.becloudready.com/?utm_source=x&utm_medium=social&utm_campaign=daily_h200\n\nSelling GPU inventory? List idle GPU capacity, bare metal or GPU servers:\nhttps://gpuprice.becloudready.com/list-your-gpus?utm_source=x&utm_medium=social&utm_campaign=daily_h200",
+  "renderer": "node"
+}
