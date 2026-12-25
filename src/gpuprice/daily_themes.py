@@ -118,7 +118,7 @@ def _canvas(title: str, sub: str, end: str, bg: str = "white", ink: str = dp.INK
     fig.text(0.06, 0.955, title, fontsize=28, fontweight="bold", color=ink, va="top", linespacing=1.15)
     fig.text(0.06, 0.83, sub, fontsize=15, color=muted, va="top", linespacing=1.4)
     d = date.fromisoformat(end)
-    fig.text(0.06, 0.03, "gpuprice.becloudready.com", fontsize=14, fontweight="bold", color=dp.ORANGE)
+    fig.text(0.06, 0.03, "labagent.dev/gpus", fontsize=14, fontweight="bold", color=dp.ORANGE)
     fig.text(0.94, 0.03, f"Published prices, {d:%b} {d.day}", fontsize=12, color=muted, ha="right")
     return fig
 
@@ -348,7 +348,7 @@ def copy_context(a: dict, data: dict, chip: str, today: str) -> dict:
 
 
 def site_link(source: str, chip: str) -> str:
-    return f"{dp.SITE}/?utm_source={source}&utm_medium=social&utm_campaign=daily_{chip.lower()}"
+    return f"{dp.PRICES}?utm_source={source}&utm_medium=social&utm_campaign=daily_{chip.lower()}"
 
 
 def check_slides(slides: list[dict]) -> str | None:
@@ -365,7 +365,7 @@ def check_post(post: str | None, reply: str | None) -> str | None:
         return "no X post"
     if len(post) > dc.LONG_LIMIT:
         return f"X post is {len(post)} characters"
-    if "http" in post or "becloudready" in post:
+    if "http" in post or "becloudready" in post or "labagent.dev" in post:
         return "X post contains a URL (links go in the reply)"
     if dp.SITE not in reply:
         return "X reply has no site URL"
@@ -380,7 +380,7 @@ HASHTAGS = "#GPUCloud #BareMetal #GPUServers"
 
 
 def supplier_link(source: str, chip: str) -> str:
-    return (f"https://gpuprice.becloudready.com/list-your-gpus"
+    return (f"{dp.SITE}/list-your-gpus"
             f"?utm_source={source}&utm_medium=social&utm_campaign=daily_{chip.lower()}")
 
 
@@ -500,7 +500,7 @@ def attach(latest: Path, data: dict, public_base: str, renderer: str = "matplotl
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", default=f"{dp.SITE}/data/trends/daily.json")
+    ap.add_argument("--input", default=f"{dp.DATA_SITE}/data/trends/daily.json")
     ap.add_argument("--out-dir", default="daily")
     ap.add_argument("--date", default=datetime.now(timezone.utc).strftime("%Y-%m-%d"))
     ap.add_argument("--end", help="last data day, default the latest in the data")

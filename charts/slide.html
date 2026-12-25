@@ -37,7 +37,7 @@ Chart.defaults.font.family = "Inter"; Chart.defaults.animation = false; Chart.de
 
 const frame = () => document.body.insertAdjacentHTML("beforeend",
   `<h1>${rich(S.title, S.accents)}</h1><div class="sub">${S.sub.map(esc).join("<br>")}</div>` +
-  `<div class="foot"><b>gpuprice.becloudready.com</b><span>${esc(S.footer)}</span></div>`);
+  `<div class="foot"><b>labagent.dev/gpus</b><span>${esc(S.footer)}</span></div>`);
 const canvas = (h) => { const cv = document.createElement("canvas"); cv.width = 1000; cv.height = h; document.body.append(cv); return [cv, cv.getContext("2d")]; };
 
 function bars() {
