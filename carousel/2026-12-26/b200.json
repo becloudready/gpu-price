@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-26",
+  "data_date": "2026-12-26",
+  "chip": "B200",
+  "ok": true,
+  "reason": null,
+  "style": "poll",
+  "variant": 2,
+  "slides": [
+    {
+      "file": "2026-12-26-b200-1-month.png",
+      "narrative": "Run one B200 all month: about $2,700 at the cheapest, $10,500 at the most expensive. List prices, before any discount.",
+      "alt": "Monthly cost of one B200: $2,700 against $10,500."
+    },
+    {
+      "file": "2026-12-26-b200-2-range.png",
+      "narrative": "Renting one B200 costs $3.69 an hour at Civo and $14.38 at CoreWeave. Typical across 16 companies: $8.98.",
+      "alt": "Three bars: cheapest $3.69, typical $8.98, most expensive $14.38 per hour for one B200."
+    },
+    {
+      "file": "2026-12-26-b200-3-ranking.png",
+      "narrative": "Cheapest B200 rentals: Civo $3.69, Excess Supply $4.51, Koyeb $5.50 an hour. Typical across 16 companies: $8.98.",
+      "alt": "Horizontal bars of the 6 lowest hourly prices for one B200: Civo $3.69, Excess Supply $4.51, Koyeb $5.50, Lambda $7.69, Jarvis Labs $7.99, Spheron $8.39."
+    }
+  ],
+  "pdf": "2026-12-26-b200.pdf",
+  "linkedin_text": "Budget check: 8 B200s for a month, three ways to pay:\n\nRun one B200 all month: about $2,700 at the cheapest, $10,500 at the most expensive. List prices, before any discount.\n\nRenting one B200 costs $3.69 an hour at Civo and $14.38 at CoreWeave. Typical across 16 companies: $8.98.\n\nCheapest B200 rentals: Civo $3.69, Excess Supply $4.51, Koyeb $5.50 an hour. Typical across 16 companies: $8.98.\n\nPublished list prices. Networking, storage, support and minimum order differ between companies.\n\nClick through the charts. Live prices:\nhttps://labagent.dev/gpus?utm_source=linkedin&utm_medium=social&utm_campaign=daily_b200\n\nSelling GPU inventory? If you have idle GPU capacity, bare metal GPU clusters or GPU servers to sell or rent out, list them with us. We review every supplier before anything is published:\nhttps://labagent.dev/list-your-gpus?utm_source=linkedin&utm_medium=social&utm_campaign=daily_b200\n\n#GPUCloud #BareMetal #GPUServers",
+  "x_post": "Budget check: 8 B200s for a month, three ways to pay:\n\nA) Civo: $21,500\nB) The typical company (16 compared): $52,400\nC) CoreWeave: $84,000\n\nBiggest move this week: ▲ Runcrate B300, $12.87 to $16.33 (+27%)\n\nAlso today, cheapest per hour: H100 $2.49 (Civo), H200 $3.00 (Koyeb)\n\nA, B or C? The cheapest is not always the answer.\n\nPublished list prices, on-demand. Networking, storage and minimums differ.",
+  "x_short": "Budget check: 8 B200s for a month, three ways to pay:\n\nA) Civo: $21,500\nB) The typical company (16 compared): $52,400\nC) CoreWeave: $84,000\n\nBiggest move this week: ▲ Runcrate B300, $12.87 to $16.33 (+27%)\n\nA, B or C? The cheapest is not always the answer.",
+  "x_reply": "All 30+ GPUs, every provider, updated daily:\nhttps://labagent.dev/gpus?utm_source=x&utm_medium=social&utm_campaign=daily_b200\n\nSelling GPU inventory? List idle GPU capacity, bare metal or GPU servers:\nhttps://labagent.dev/list-your-gpus?utm_source=x&utm_medium=social&utm_campaign=daily_b200",
+  "renderer": "node"
+}
